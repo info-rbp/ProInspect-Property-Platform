@@ -1,0 +1,19 @@
+{
+  "status": "candidate baseline, not verified digest lock",
+  "frappe": {
+    "candidate": "v16",
+    "mariadb": "mariadb:11.8",
+    "redis": "redis:8.6-alpine",
+    "compatibilityGate": "Phase 1.4 before installing site or storing records"
+  },
+  "postgres": "postgres:17",
+  "mailpit": "axllent/mailpit:latest",
+  "cloudflared": "cloudflare/cloudflared:latest",
+  "pinning": "scripts/pull-images.sh records actual platform-resolved digests in private .local/image-digests.tsv. Review and pin verified digests before persistent application installation.",
+  "references": [
+    "https://docs.frappe.io/framework/user/en/installation",
+    "https://github.com/frappe/frappe_docker",
+    "https://www.keycloak.org/server/db",
+    "https://docs.documenso.com/docs/self-hosting/configuration/database"
+  ]
+}

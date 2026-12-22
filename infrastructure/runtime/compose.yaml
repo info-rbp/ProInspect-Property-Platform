@@ -1,0 +1,87 @@
+name: proinspect-runtime
+services:
+  mariadb:
+    image: ${MARIADB_IMAGE:?Set MARIADB_IMAGE in .env}
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Run scripts/init.sh}
+      MARIADB_ROOT_HOST: "%"
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes: [mariadb-data:/var/lib/mysql]
+    networks: [frappe]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    mem_limit: 2g
+  postgres:
+    image: ${POSTGRES_IMAGE:?Set POSTGRES_IMAGE in .env}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/init.sh}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Run scripts/init.sh}
+      DOCUMENSO_DB_PASSWORD: ${DOCUMENSO_DB_PASSWORD:?Run scripts/init.sh}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./database/postgres-init.sh:/docker-entrypoint-initdb.d/01-proinspect.sh:ro
+    networks: [identity, signing]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    mem_limit: 2g
+  redis-cache:
+    image: ${REDIS_IMAGE:?Set REDIS_IMAGE in .env}
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "192mb", "--maxmemory-policy", "allkeys-lru"]
+    networks: [frappe]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    mem_limit: 384m
+  redis-queue:
+    image: ${REDIS_IMAGE:?Set REDIS_IMAGE in .env}
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "384mb", "--maxmemory-policy", "noeviction"]
+    volumes: [redis-queue-data:/data]
+    networks: [frappe]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    mem_limit: 768m
+  mailpit:
+    image: ${MAILPIT_IMAGE:?Set MAILPIT_IMAGE in .env}
+    restart: unless-stopped
+    environment:
+      MP_MAX_MESSAGES: "500"
+      MP_DATABASE: /data/mailpit.db
+    volumes: [mailpit-data:/data]
+    ports: ["127.0.0.1:8025:8025"]
+    networks: [frappe, identity, signing]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+networks:
+  frappe:
+    name: proinspect-runtime-frappe
+  identity:
+    name: proinspect-runtime-identity
+  signing:
+    name: proinspect-runtime-signing
+volumes:
+  mariadb-data:
+  postgres-data:
+  redis-queue-data:
+  mailpit-data:

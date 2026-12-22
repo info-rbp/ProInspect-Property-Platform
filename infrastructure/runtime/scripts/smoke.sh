@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+source "$(dirname -- "${BASH_SOURCE[0]}")/common.sh"
+require_init
+compose exec -T mariadb sh -ec 'export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"; mariadb -uroot -Nse "SELECT 1"' | grep -qx 1
+compose exec -T postgres sh -ec 'PGPASSWORD="$KEYCLOAK_DB_PASSWORD" psql -h 127.0.0.1 -U proinspect_keycloak -d proinspect_keycloak -Atqc "SELECT 1"' | grep -qx 1
+compose exec -T postgres sh -ec 'PGPASSWORD="$DOCUMENSO_DB_PASSWORD" psql -h 127.0.0.1 -U proinspect_documenso -d proinspect_documenso -Atqc "SELECT 1"' | grep -qx 1
+if compose exec -T postgres sh -ec 'PGPASSWORD="$KEYCLOAK_DB_PASSWORD" psql -h 127.0.0.1 -U proinspect_keycloak -d proinspect_documenso -Atqc "SELECT 1"' >/dev/null 2>&1; then echo "Unexpected cross-database access" >&2; exit 1; fi
+if compose exec -T postgres sh -ec 'PGPASSWORD="$DOCUMENSO_DB_PASSWORD" psql -h 127.0.0.1 -U proinspect_documenso -d proinspect_keycloak -Atqc "SELECT 1"' >/dev/null 2>&1; then echo "Unexpected cross-database access" >&2; exit 1; fi
+compose exec -T redis-cache redis-cli ping | grep -qx PONG
+compose exec -T redis-queue redis-cli ping | grep -qx PONG
+curl -fsS --max-time 10 http://127.0.0.1:8025/readyz >/dev/null
+echo "Database, role separation, Redis and Mailpit checks passed."

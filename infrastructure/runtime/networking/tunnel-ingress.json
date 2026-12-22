@@ -1,0 +1,23 @@
+{
+  "name": "proinspect-property-platform-runtime",
+  "id": "7a69164f-f83e-4bbb-a25d-f963a3af9425",
+  "config_src": "cloudflare",
+  "ingress": [
+    {
+      "hostname": "test-frappe.proinspect.systems",
+      "service": "http://frappe-frontend:8080"
+    },
+    {
+      "hostname": "test-auth.proinspect.systems",
+      "service": "http://keycloak:8080"
+    },
+    {
+      "hostname": "test-sign.proinspect.systems",
+      "service": "http://documenso:3000"
+    },
+    {
+      "service": "http_status:404"
+    }
+  ],
+  "status": "Cloudflare config applied; local connector and DNS cutover pending"
+}
