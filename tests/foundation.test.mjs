@@ -10,9 +10,10 @@ test("seven unique, disabled module boundaries with matching manifests", async()
   assert.equal(new Set(applications.map(a=>a.id)).size,7);
   assert.equal(new Set(applications.map(a=>a.hostname)).size,7);
   assert.equal(new Set([...applications.map(a=>a.hostname),...Object.values(services)]).size,11);
+  for (const host of Object.values(services)) assert.match(host, /^test-[a-z]+\.proinspect\.systems$/);
   for(const a of applications){
     assert.equal(a.enabled,false);
-    assert.match(a.hostname,/^(?:[a-z]+\.)?proinspect\.system$/);
+    assert.match(a.hostname,/^test(?:-[a-z]+)?\.proinspect\.systems$/);
     const manifest=JSON.parse(await readFile(new URL("../apps/"+a.id+"/app.json",import.meta.url),"utf8"));
     assert.deepEqual(manifest,a);
   }

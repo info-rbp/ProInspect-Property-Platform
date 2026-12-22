@@ -1,3 +1,3 @@
-# Environments
+# Development environment
 
-Development, staging and production are distinct. Use separate resource bindings, credentials and storage. This bootstrap preview is local-only. Remote deployment remains disabled until approved provisioning and verification.
+One remote development environment backed by the dedicated Cloudflare Worker, D1 and R2. The domain is test.proinspect.systems with test-prefixed module and supporting-service hostnames. Local testing uses synthetic values. Never import legacy or real customer data. GitHub main is the deployment branch.

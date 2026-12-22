@@ -1,7 +1,7 @@
 {
   "id": "booking-portal",
   "name": "Booking Portal",
-  "hostname": "bookings.proinspect.system",
+  "hostname": "test-bookings.proinspect.systems",
   "access": "mixed",
   "enabled": false
 }

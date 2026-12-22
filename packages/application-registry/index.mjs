@@ -1,59 +1,60 @@
-// Technical route inventory only. Access classification is intended policy, not an implemented guard.
+// Single development environment; all application functionality is disabled until implemented.
 export const applications = Object.freeze([
   {
     "id": "public-website",
     "name": "Public Website",
-    "hostname": "proinspect.system",
+    "hostname": "test.proinspect.systems",
     "access": "public",
     "enabled": false
   },
   {
     "id": "admin-portal",
     "name": "Admin Portal",
-    "hostname": "admin.proinspect.system",
+    "hostname": "test-admin.proinspect.systems",
     "access": "staff",
     "enabled": false
   },
   {
     "id": "client-portal",
     "name": "Client Portal",
-    "hostname": "clients.proinspect.system",
+    "hostname": "test-clients.proinspect.systems",
     "access": "authenticated",
     "enabled": false
   },
   {
     "id": "tenant-portal",
     "name": "Tenant Portal",
-    "hostname": "tenants.proinspect.system",
+    "hostname": "test-tenants.proinspect.systems",
     "access": "authenticated",
     "enabled": false
   },
   {
     "id": "leasing-platform",
     "name": "Leasing Platform",
-    "hostname": "leasing.proinspect.system",
+    "hostname": "test-leasing.proinspect.systems",
     "access": "mixed",
     "enabled": false
   },
   {
     "id": "booking-portal",
     "name": "Booking Portal",
-    "hostname": "bookings.proinspect.system",
+    "hostname": "test-bookings.proinspect.systems",
     "access": "mixed",
     "enabled": false
   },
   {
     "id": "client-onboarding",
     "name": "Client Onboarding",
-    "hostname": "onboarding.proinspect.system",
+    "hostname": "test-onboarding.proinspect.systems",
     "access": "mixed",
     "enabled": false
   }
 ].map(Object.freeze));
 
 export const services = Object.freeze({
-  api: "api.proinspect.system",
-  identity: "auth.proinspect.system",
-  frappe: "frappe.proinspect.system",
-  signatures: "sign.proinspect.system"
+  "api": "test-api.proinspect.systems",
+  "identity": "test-auth.proinspect.systems",
+  "frappe": "test-frappe.proinspect.systems",
+  "signatures": "test-sign.proinspect.systems"
 });
+export const developmentHosts = Object.freeze([...applications.map(a => a.hostname), ...Object.values(services)]);

@@ -1,3 +1,3 @@
 # ProInspect Core
 
-The current module exposes local-only foundation health and the shared application registry. The production Worker API, identity verification, authorisation, data access, configuration, audit, document and event services are Phase 1.6 work. Never interpret the local health response as production health.
+Local foundation health and a shared registry are implemented, along with a minimal remote Worker health handler. All test-prefixed hostnames route to this Worker; they do not yet expose functional portals or supporting services. The API, identity verification, authorisation, data access, configuration, audit, document and event services are Phase 1.6 work.

@@ -4,18 +4,19 @@ A clean-slate, single-repository foundation for the ProInspect Property Services
 
 ## Status
 
-Phase 1.1: repository foundation. The local architecture scaffold and validation checks are provided here. No Cloudflare resources, Frappe sites, identity realm, signing service or production integrations have been provisioned by this commit.
+Phase 1: single development environment at https://test.proinspect.systems. The Worker, dedicated D1 database, private R2 document bucket and private backup bucket are provisioned. Application functionality is disabled; Frappe, identity and signing services are not installed. GitHub main triggers the development build.
 
 ## Start locally
 
-Use Node.js 22 and npm. The bootstrap has no third-party npm dependencies.
+Use Node.js 22 and npm. Dependencies are pinned in package-lock.json.
 
 ```sh
+npm ci
 npm test
 npm run dev
 ```
 
-Open http://127.0.0.1:8787. This is a local technical preview only; it uses no real authentication, data or remote services. Do not deploy this preview to production.
+Open http://127.0.0.1:8787. This is a local technical preview only; it uses no real authentication, data or remote services. Do not use the local unauthenticated preview with real data.
 
 ## Repository layout
 

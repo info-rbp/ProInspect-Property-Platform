@@ -1,28 +1,11 @@
-# GitHub automatic deployment — Cloudflare Workers Builds
+# Automatic development deployment
 
-Target: the new `proinspect-property-platform` Worker only. Repository: `info-rbp/ProInspect-Property-Platform`. The GitHub repository connection, main branch trigger and user-selected build credential are configured in Cloudflare. Automatic builds are enabled; branch previews are disabled. The first successful Git-triggered deployment is pending. The selected token is an existing build token; dedicated token isolation remains recommended. No credential is stored in GitHub source.
+Repository info-rbp/ProInspect-Property-Platform, branch main, Worker proinspect-property-platform. Direct commits are authorised. Automatic builds are enabled; previews disabled. The locked npm dependencies and workspace scripts target core/. GitHub CI performs a build-only dry run with synthetic bindings. Cloudflare uses the actual dedicated resource variables.
 
-## Before enabling production builds
-- Review PR #1 and require Foundation CI and Worker Build Check to succeed. Generate and commit the npm lockfile using the pinned dependencies; replace the bootstrap install fallback with npm ci.
-- Keep the repo public-safe. Configure main branch protection and required checks.
-- Use Node.js 22.19.0 or newer within the 22.x line.
-- Confirm the actual Cloudflare Free usage limits and the two dedicated storage bindings. Do not create new resources as part of a build.
-
-## Cloudflare Settings > Builds
-- Repository: info-rbp/ProInspect-Property-Platform
-- Production branch: main
-- Root directory: repository root; npm workspace scripts explicitly target core/
 - Build command: npm test && npm run build && npm run deploy:check
 - Deploy command: npm run deploy
-- Non-production branch builds: disabled initially
-- Build token: user-selected existing Cloudflare build credential; migrate to a dedicated least-privilege credential when available. Keep credentials in Cloudflare, not source control.
-- Build-time environment variables: PROINSPECT_D1_DATABASE_ID, PROINSPECT_D1_DATABASE_NAME, PROINSPECT_R2_BUCKET_NAME. Set the exact dedicated resource values from the Cloudflare dashboard. Do not substitute CI dummy values.
-- NODE_VERSION: 22.19.0 or later within 22.x, if required by the build image.
+- Node.js: 22.23.5
+- Build variables: PROINSPECT_D1_DATABASE_ID, PROINSPECT_D1_DATABASE_NAME, PROINSPECT_R2_BUCKET_NAME
+- The existing user-selected build credential is configured; a dedicated credential remains recommended.
 
-The build-only GitHub workflow uses synthetic resource IDs and no deployment credentials. Production deployment is deliberately not attempted by GitHub Actions. Cloudflare Workers Builds should be the only automatic deployment authority, and the deploy script uses --no-provision.
-
-## Acceptance
-1. Verify a successful Cloudflare build triggered by a reviewed commit merged to main.
-2. Confirm the deployed Worker version is associated with that commit.
-3. Verify /api/v1/health and both Worker bindings remain connected to the dedicated resources.
-4. Record deployment evidence in the phase register. Do not claim automatic deployment is operational before these checks.
+The initial Git-triggered build passed tests and dry run but upload was blocked by the existing API-managed Worker conflict. For the first source-controlled deployment only, the operator may explicitly use the force flag after verifying the intended Worker, bindings and domains. Return to the standard non-force deploy command after successful takeover. Keep --no-provision and explicit resource identifiers. Do not use force to overwrite unrelated Workers or changes. Record the deployed version, commit and HTTP/binding verification.

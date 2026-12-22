@@ -1,7 +1,7 @@
 {
   "id": "leasing-platform",
   "name": "Leasing Platform",
-  "hostname": "leasing.proinspect.system",
+  "hostname": "test-leasing.proinspect.systems",
   "access": "mixed",
   "enabled": false
 }

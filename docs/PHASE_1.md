@@ -2,28 +2,20 @@
 
 | Stage | Scope | Status |
 | --- | --- | --- |
-| 1.1 | Repository, architecture, governance, local tooling and module boundaries | Scaffold committed; PR review and latest CI evidence required |
-| 1.2 | Cloudflare Free resources and environment isolation | Worker, D1 and private R2 provisioned; live bindings confirmed; deployment automation and environment isolation pending |
-| 1.3 | Persistent supporting runtime and recovery | Blocked pending hosting selection |
-| 1.4 | Frappe installation, compatible add-ons and dependency lock | Not started |
-| 1.5 | Keycloak and Documenso installation/integration | Not started |
-| 1.6 | Core API, permissions, D1, R2 and adapters | Minimal Worker health handler; storage runtime integration pending |
-| 1.7 | Seven production application shells | Not started |
-| 1.8 | Security, deployment, backup and restoration acceptance | Not started |
+| 1.1 | Repository, architecture, governance, tooling and boundaries | Complete: lockfile and CI validated, foundation merged; direct commits authorised |
+| 1.2 | Single Cloudflare development environment | Worker, D1, private documents bucket, backup bucket and 11 test hostnames provisioned; deployment correction and recovery validation outstanding |
+| 1.3 | Supporting runtime and recovery | Hosting selection required |
+| 1.4 | Frappe and compatible add-ons | Not started |
+| 1.5 | Keycloak and Documenso | Not started |
+| 1.6 | Core API, permissions, D1, R2 and adapters | Minimal health handler; storage runtime integration pending |
+| 1.7 | Seven application shells | Module boundaries and hostnames established; implementation pending |
+| 1.8 | Security, deployment and recovery acceptance | Not started |
 
-## Phase 1.1 acceptance
-- Repository contains only clean-slate technical scaffolding and publication-safe governance.
-- All seven application boundaries share a registry.
-- Local preview and automated tests run on the documented Node version.
-- CI checks pass on a reviewable PR.
-- Owner configures main branch protection and reviews access settings.
-- No remote business features or production secrets or business data committed.
-
-## Phase 1.2 evidence — 2026-12-22
-- Dedicated Worker provisioned.
-- Dedicated D1 provisioned; direct read-only SQL check successful.
-- Dedicated Standard R2 bucket provisioned; managed public domain disabled, no custom domains, empty object listing.
-- D1 and R2 Worker bindings updated and verified by settings readback.
-- Remaining: pinned deployment toolchain, build authorisation and trigger, Git-triggered deployment, runtime storage tests, local/staging/production isolation, recovery evidence, further resources where approved.
-
-The Free D1 slot allowance is fully allocated. Do not delete existing databases or bind test/staging to the new remote platform database to work around this limit. No business data or legacy records were imported.
+## Evidence — 2026-12-22
+- GitHub CI passed against locked dependencies; foundation merged into main.
+- D1 and R2 bindings verified, direct SQL query successful, documents bucket private and initially empty.
+- First Git-triggered build passed tests, compilation and dry run; upload aborted because the Worker was initially created using the script API. Verify corrected deployment and bindings before acceptance.
+- Eleven test-prefixed custom domains registered with Cloudflare; service hostnames are placeholders until their software is installed. HTTPS reachability must be tested.
+- Private backup bucket provisioned, D1 Time Travel bookmark retrieved and SQL export completed. Independent export copy, recurring backups and restoration test outstanding.
+- Existing build credential is authorised by the owner but shared with another Worker. Dedicated least-privilege credential outstanding.
+- No legacy business information imported. No real customer data. No separate remote environments required.

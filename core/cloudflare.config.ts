@@ -1,4 +1,5 @@
 import { bindings, defineConfig } from "cf/config";
+import { developmentHosts } from "../packages/application-registry/index.mjs";
 
 function required(name: string): string {
   const value = process.env[name]?.trim();
@@ -7,13 +8,14 @@ function required(name: string): string {
 }
 
 // Explicit resource identifiers prevent accidental creation or attachment
-// to legacy storage. Configure these non-secret values per environment.
+// to legacy storage. Configure these non-secret values for the development environment.
 export default defineConfig({
   worker: {
     name: "proinspect-property-platform",
     entrypoint: "./worker.mjs",
     compatibilityDate: "2026-12-22",
     workersDev: true,
+    domains: [...developmentHosts],
     observability: {
       enabled: true,
       traces: { enabled: true }

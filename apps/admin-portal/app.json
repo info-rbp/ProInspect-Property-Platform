@@ -1,7 +1,7 @@
 {
   "id": "admin-portal",
   "name": "Admin Portal",
-  "hostname": "admin.proinspect.system",
+  "hostname": "test-admin.proinspect.systems",
   "access": "staff",
   "enabled": false
 }

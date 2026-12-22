@@ -1,6 +1,6 @@
 # Architecture baseline — Phase 1.1
 
-One repository, one logical application ecosystem, seven application interfaces. The repository is a modular monorepo; it is not a requirement to run every component in a single process. The initial local preview is not the production runtime.
+One repository, one logical application ecosystem, seven application interfaces. The repository is a modular monorepo; it is not a requirement to run every component in a single process. The remote Worker is a single development environment.
 
 ```mermaid
 flowchart TD
@@ -17,7 +17,7 @@ flowchart TD
 ```
 
 ## Boundaries
-- Cloudflare Workers/Static Assets: intended production edge and portal hosting.
+- Cloudflare Workers/Static Assets: development edge and portal hosting.
 - ProInspect Core: API contracts, server-side authorisation, configuration, document access, events, integration coordination and audit.
 - D1: platform configuration, access scope references, portal data and integration metadata, subject to capacity and data-ownership decisions.
 - R2: private platform documents and file metadata references.
@@ -30,8 +30,8 @@ flowchart TD
 ## Data ownership
 ERPNext owns ordinary accounting; Frappe CRM owns sales leads; Helpdesk owns service tickets; Keycloak owns identity; Documenso owns signing state; D1 owns platform-specific configuration. No duplicate authoritative writes. Detailed property, tenancy and service entity ownership is not yet approved. Trust accounting and tenancy execution requirements are not assumed supported.
 
-## Environments
-Development, staging and production must use separate databases, storage, identity configuration, credentials and integration endpoints. Future deployment configurations must be reproducible and non-secret. No production changes in Phase 1.1.
+## Development environment
+One remote development environment on Cloudflare, using the dedicated D1 and private R2 resources. All routes use test-prefixed hostnames under proinspect.systems. Local testing uses synthetic data and does not mutate remote records. Existing live applications and domains are outside scope. The three supporting services use placeholder hostnames until their runtimes are installed. GitHub main triggers automated deployment. No real customer or confidential data is allowed.
 
 ## Reference documentation
 - https://developers.cloudflare.com/workers/

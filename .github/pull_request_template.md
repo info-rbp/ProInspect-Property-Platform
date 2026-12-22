@@ -13,4 +13,4 @@ Record tests actually executed and their results. Distinguish code changes from 
 - [ ] Shared architecture and record ownership preserved
 - [ ] Tests and documentation updated
 - [ ] Dependencies and licensing reviewed where applicable
-- [ ] No live deployments or paid resources without approval
+- [ ] No changes to existing live services or paid resources without approval

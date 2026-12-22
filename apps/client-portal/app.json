@@ -1,7 +1,7 @@
 {
   "id": "client-portal",
   "name": "Client Portal",
-  "hostname": "clients.proinspect.system",
+  "hostname": "test-clients.proinspect.systems",
   "access": "authenticated",
   "enabled": false
 }
