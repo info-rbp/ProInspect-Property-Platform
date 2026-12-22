@@ -1,0 +1,23 @@
+{
+  "name": "proinspect-property-platform",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Clean-slate ProInspect repository foundation",
+  "engines": {
+    "node": ">=22.19.0 <23"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "npm test",
+    "build": "npm run build --workspace @proinspect/core",
+    "deploy:check": "npm run deploy:check --workspace @proinspect/core",
+    "deploy": "npm run deploy --workspace @proinspect/core"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "core"
+  ]
+}

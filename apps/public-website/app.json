@@ -1,0 +1,7 @@
+{
+  "id": "public-website",
+  "name": "Public Website",
+  "hostname": "proinspect.system",
+  "access": "public",
+  "enabled": false
+}
