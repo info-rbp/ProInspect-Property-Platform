@@ -25,12 +25,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version-file: .node-version
-      - name: Install pinned direct dependencies
-        run: |
-          if test -f package-lock.json; then npm ci; else npm install --no-audit --no-fund; fi
-      - name: Output generated lockfile for bootstrap review
-        if: success()
-        run: cat package-lock.json
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run build
       - run: npm run deploy:check
