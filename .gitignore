@@ -25,5 +25,6 @@ backups/
 *.tfvars.json
 .wrangler/
 .cf/
+.cloudflare/
 .DS_Store
 .idea/
