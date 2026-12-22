@@ -1,2 +1,39 @@
-# ProInspect-Property-Platform
-The ProInspect Property Services platform that includes the main website, client platform, tenant platform, admin portal, leasing application and other features designed to provide the ProInspect Application.
+# ProInspect Property Platform
+
+A clean-slate, single-repository foundation for the ProInspect Property Services application. This repository is the new implementation workspace, not a migration of a legacy repository.
+
+## Status
+
+Phase 1.1: repository foundation. The local architecture scaffold and validation checks are provided here. No Cloudflare resources, Frappe sites, identity realm, signing service or production integrations have been provisioned by this commit.
+
+## Start locally
+
+Use Node.js 22 and npm. The bootstrap has no third-party npm dependencies.
+
+```sh
+npm test
+npm run dev
+```
+
+Open http://127.0.0.1:8787. This is a local technical preview only; it uses no real authentication, data or remote services. Do not deploy this preview to production.
+
+## Repository layout
+
+| Path | Responsibility |
+| --- | --- |
+| apps/ | Seven application boundaries |
+| core/ | Shared backend and service boundaries |
+| packages/ | Shared application registry, contracts and reusable libraries |
+| services/ | Frappe, Keycloak and Documenso runtime manifests and future customisations |
+| integrations/ | Provider-specific adapters |
+| database/ | D1 migrations and technical schema |
+| infrastructure/ | Cloudflare and supporting runtime provisioning |
+| docs/ | Architecture, governance, decisions and acceptance |
+| scripts/ | Local development tooling |
+| tests/ | Automated checks |
+
+Read [AGENTS.md](AGENTS.md), [architecture](docs/architecture/ARCHITECTURE.md), [decisions](docs/architecture/DECISIONS.md), and [Phase 1 acceptance](docs/PHASE_1.md) before changing the platform.
+
+## Public repository
+
+Treat every commit, branch, issue, PR and CI log as public. Do not store credentials, production information, private business requirements or customer records here. Making a repository private later does not revoke previously downloaded copies. No software distribution licence is granted by this repository merely being public. Upstream software retains its own licensing obligations.

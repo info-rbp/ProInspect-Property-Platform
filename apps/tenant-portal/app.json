@@ -1,0 +1,7 @@
+{
+  "id": "tenant-portal",
+  "name": "Tenant Portal",
+  "hostname": "tenants.proinspect.system",
+  "access": "authenticated",
+  "enabled": false
+}

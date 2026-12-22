@@ -1,0 +1,7 @@
+{
+  "id": "client-onboarding",
+  "name": "Client Onboarding",
+  "hostname": "onboarding.proinspect.system",
+  "access": "mixed",
+  "enabled": false
+}
