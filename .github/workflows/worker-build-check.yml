@@ -28,6 +28,9 @@ jobs:
       - name: Install pinned direct dependencies
         run: |
           if test -f package-lock.json; then npm ci; else npm install --no-audit --no-fund; fi
+      - name: Output generated lockfile for bootstrap review
+        if: success()
+        run: cat package-lock.json
       - run: npm test
       - run: npm run build
       - run: npm run deploy:check

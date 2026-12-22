@@ -11,7 +11,7 @@ function required(name: string): string {
 export default defineConfig({
   worker: {
     name: "proinspect-property-platform",
-    entrypoint: "./core/worker.mjs",
+    entrypoint: "./worker.mjs",
     compatibilityDate: "2026-12-22",
     workersDev: true,
     observability: {

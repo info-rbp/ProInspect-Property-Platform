@@ -1,6 +1,6 @@
 # GitHub automatic deployment — Cloudflare Workers Builds
 
-Target: the new `proinspect-property-platform` Worker only. Repository: `info-rbp/ProInspect-Property-Platform`. The GitHub repository connection is registered, but no production trigger or dedicated token was found on 2026-12-22. Credential creation requires authorised completion in Cloudflare; no credential is stored in GitHub source.
+Target: the new `proinspect-property-platform` Worker only. Repository: `info-rbp/ProInspect-Property-Platform`. The GitHub repository connection, main branch trigger and user-selected build credential are configured in Cloudflare. Automatic builds are enabled; branch previews are disabled. The first successful Git-triggered deployment is pending. The selected token is an existing build token; dedicated token isolation remains recommended. No credential is stored in GitHub source.
 
 ## Before enabling production builds
 - Review PR #1 and require Foundation CI and Worker Build Check to succeed. Generate and commit the npm lockfile using the pinned dependencies; replace the bootstrap install fallback with npm ci.
@@ -11,11 +11,11 @@ Target: the new `proinspect-property-platform` Worker only. Repository: `info-rb
 ## Cloudflare Settings > Builds
 - Repository: info-rbp/ProInspect-Property-Platform
 - Production branch: main
-- Root directory: repository root
+- Root directory: repository root; npm workspace scripts explicitly target core/
 - Build command: npm test && npm run build && npm run deploy:check
 - Deploy command: npm run deploy
 - Non-production branch builds: disabled initially
-- Build token: create a dedicated Workers deployment credential in the dashboard; do not reuse tokens belonging to legacy applications. Keep the credential in Cloudflare, not source control.
+- Build token: user-selected existing Cloudflare build credential; migrate to a dedicated least-privilege credential when available. Keep credentials in Cloudflare, not source control.
 - Build-time environment variables: PROINSPECT_D1_DATABASE_ID, PROINSPECT_D1_DATABASE_NAME, PROINSPECT_R2_BUCKET_NAME. Set the exact dedicated resource values from the Cloudflare dashboard. Do not substitute CI dummy values.
 - NODE_VERSION: 22.19.0 or later within 22.x, if required by the build image.
 
