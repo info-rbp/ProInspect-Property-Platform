@@ -76,6 +76,7 @@ Recorded in [phase1-cloudflare-deployment-results.md](../implementation/phase1-c
 | `npm test` (Node v24.14.1; pinned Node 22 not verified locally) | 41/41 passing | Executed locally |
 | `npm run build:apps`, `npm run build`, `npm run deploy:check` (synthetic variables) | Passing | Executed locally |
 | Cloudflare deployment | Worker `e841f061` live via authenticated Plugin, 2026-12-23 | Passed (CLI path open under OB-18) |
+| GitHub protection (OB-19) | `main` required checks and no force-push/deletion; Frappe environments created, owner reviewer, `main` only | Applied 2026-12-23 |
 | Remote Worker and hostname checks | Health/shell 200 on 12 hosts; API session 401, CORS, 404/405 and security headers verified | Passed |
 
 ## Historical baseline evidence (from input/record, not re-executed here)

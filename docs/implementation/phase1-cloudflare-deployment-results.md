@@ -1,6 +1,6 @@
 # Phase 1 Cloudflare deployment results
 
-Status: **Cloudflare Worker deployed and verified on the development environment; D1 technical migration applied. GitHub protections (OB-19), promotion (OB-20) and the Git-build check (OB-21) remain open.** Frappe promotion to `16-dev` was not executed.
+Status: **Cloudflare Worker deployed and verified on the development environment; D1 technical migration applied; GitHub protections applied (OB-19 partly closed). Owner decisions remain on required reviews and promotion (OB-20).** Frappe promotion to `16-dev` was not executed.
 
 Evidence date: 2026-12-23 (UTC). Repository `main` at `fa79b76`. No secrets, token values or customer data are recorded here.
 
@@ -19,6 +19,7 @@ Evidence date: 2026-12-23 (UTC). Repository `main` at `fa79b76`. No secrets, tok
 | R2 `DOCUMENTS` synthetic test | Bucket was empty. A synthetic 30-byte object (`synthetic/phase1-verification.txt`) was written, listed, read and deleted; the bucket is empty again. No document data was written. |
 | Free allocations | Workers: 29 scripts (Free limit 100). D1: 10 of 10 databases in use, so no new database can be created on Free; none was created. R2: 27 buckets in use, with no new bucket created. No paid plan or add-on was activated. |
 | Git integration (OB-21 check) | No Workers Builds configuration or trigger exists (API code 12040). Version-upload trigger only. Deployments are manual; no Git-driven auto-deploy on `main`. |
+| GitHub protection (OB-19) | `main`: required checks `foundation` and `worker-build`; force-push and deletion disabled. Environments `frappe-accepted` and `frappe-approved` created, owner as required reviewer, deployment limited to `main`. Required PR reviews not enabled (the sole operator cannot self-approve). Verified via API 2026-12-23. |
 | Frappe candidate | Run `51368081182` (`efa21af`) succeeded. Published `sha-efa21af42bc046364bca6107866f27cbb35bf2e0`, digest `sha256:2e9511aaefcba882118590bb29039d0427a679402805c97452e9f3e8ab6527f`. Promotion to `16-dev` skipped (protected environments absent). |
 
 ## Not completed or not verified
@@ -33,13 +34,13 @@ Evidence date: 2026-12-23 (UTC). Repository `main` at `fa79b76`. No secrets, tok
 | ID | Status | Needed to close |
 | --- | --- | --- |
 | OB-18 | Open (CLI path) | Authenticate the `cf` CLI with a least-privilege credential, or accept the Plugin path as the deployment method and update the runbook. |
-| OB-19 | Open (owner action) | `main` has no branch protection or rulesets, and the `frappe-accepted` / `frappe-approved` environments are absent. The owner must configure these; no protection was changed by automation. |
+| OB-19 | Partly closed | Required checks, no force-push/deletion, and both environments are configured. Owner decision open: whether to require PR approval on `main` (not enabled). |
 | OB-20 | Open | Owner approval before any promotion of the Frappe candidate to `16-dev`. Merges to `main` still trigger the candidate job (publishes only `sha-<commit>`). |
 | OB-21 | Checked: no auto-deploy | Git build integration is absent and deployments are manual. Keep this under review if a Workers Builds connection is added later. |
 | OB-10 | Open | Obtain a D1 export backup (export token or dashboard export) before any further schema change. |
 
 ## Next steps
 
-1. Owner: configure GitHub protection and the Frappe environments (OB-19), or confirm they remain out of scope.
+1. Owner: decide whether to require PR approval on `main` (OB-19).
 2. Owner: decide the CLI authentication path (OB-18).
 3. Owner: approve or defer promotion of the candidate (OB-20).
