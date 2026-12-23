@@ -30,9 +30,11 @@ def ensure(condition, message):
 def run(*cmd, data=None, timeout=1800):
     result = subprocess.run(cmd, input=data or '', text=True, capture_output=True, timeout=timeout)
     if result.returncode:
-        # Restrict diagnostics to exception types, never values or command arguments.
-        errors = re.findall(r'^([\w.]+(?:Error|Exception)):', result.stdout + result.stderr, re.M)
-        raise RuntimeError(f'{Path(cmd[0]).name} exited {result.returncode} {errors[-3:]}')
+        # Restrict diagnostics to frame locations and exception types, never messages or arguments.
+        output = result.stdout + result.stderr
+        errors = re.findall(r'^([\w.]+(?:Error|Exception)):', output, re.M)
+        frames = re.findall(r'^\s*File "[^"]+", line \d+, in \S+', output, re.M)
+        raise RuntimeError(f'{Path(cmd[0]).name} exited {result.returncode} {errors[-3:]} {frames[-4:]}')
     return result.stdout.strip()
 
 
