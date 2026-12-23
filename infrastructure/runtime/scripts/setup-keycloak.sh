@@ -23,6 +23,8 @@ services_compose up -d --pull never --wait --wait-timeout 240 keycloak
 
 ready=0
 for _ in $(seq 1 45); do
+  # single quotes are intentional: the inner script expands inside the container.
+  # shellcheck disable=SC2016
   if services_compose exec -T keycloak bash -ec '
     KCADM=/opt/keycloak/bin/kcadm.sh
     "$KCADM" config credentials --server http://127.0.0.1:8080 --realm master \
@@ -86,6 +88,8 @@ print(json.dumps({
 PY
 )"
 
+# single quotes are intentional: the inner script expands inside the container.
+# shellcheck disable=SC2016
 printf '%s' "$client_json" | services_compose exec -T keycloak bash -ec '
 set -euo pipefail
 KCADM=/opt/keycloak/bin/kcadm.sh
@@ -128,6 +132,8 @@ print(json.dumps({
 }))
 PY
 )"
+  # single quotes are intentional: the inner script expands inside the container.
+  # shellcheck disable=SC2016
   printf '%s\n%s\n' "$fixture_password" "$test_json" | services_compose exec -T keycloak bash -ec '
 set -euo pipefail
 IFS= read -r fixture_password

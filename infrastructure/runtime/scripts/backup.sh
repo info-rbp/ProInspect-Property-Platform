@@ -8,6 +8,8 @@ mkdir "$ROOT/.local/backup.lock" 2>/dev/null || { echo "Backup already running o
 trap 'rmdir "$ROOT/.local/backup.lock"' EXIT
 work="$(mktemp -d "$ROOT/.local/backups/snapshot-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")"
 chmod 700 "$work"
+# single quotes are intentional: the inner script expands inside the container.
+# shellcheck disable=SC2016
 compose exec -T mariadb sh -ec 'export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"; mariadb-dump -uroot --all-databases --single-transaction --routines --events --triggers --hex-blob' | gzip -c > "$work/mariadb.sql.gz"
 compose exec -T postgres pg_dumpall -U postgres --globals-only > "$work/postgres-globals.sql"
 for db in proinspect_keycloak proinspect_documenso; do
