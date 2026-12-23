@@ -7,7 +7,10 @@ require_init
 need curl
 need python3
 
-(( $# == 1 )) && [[ "$1" == --apply ]] || { echo "Refusing to start signing profile without --apply." >&2; exit 1; }
+if (( $# != 1 )) || [[ "$1" != --apply ]]; then
+  echo "Refusing to start signing profile without --apply." >&2
+  exit 1
+fi
 test -r "$ROOT/.local/documenso-keys/cert.p12" || { echo "Missing local development signing certificate. Rerun bash scripts/init.sh with OpenSSL available." >&2; exit 1; }
 services_compose up -d --pull never --wait --wait-timeout 300 postgres mailpit documenso
 services_compose exec -T documenso node -e '

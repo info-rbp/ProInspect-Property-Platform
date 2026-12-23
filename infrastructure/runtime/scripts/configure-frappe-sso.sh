@@ -21,7 +21,10 @@ while [[ $# -gt 0 ]]; do
   esac
   shift
 done
-(( apply == 1 )) && [[ -n "$site" ]] || { echo "Refusing to change Frappe authentication without --apply and --site." >&2; exit 1; }
+if (( apply != 1 )) || [[ -z "$site" ]]; then
+  echo "Refusing to change Frappe authentication without --apply and --site." >&2
+  exit 1
+fi
 client_file="$ROOT/.local/keycloak-frappe-client.env"
 test -r "$client_file" || { echo "Run bash scripts/setup-keycloak.sh --apply first." >&2; exit 1; }
 test -f "$ROOT/.local/frappe.env" || { echo "Missing .local/frappe.env; candidate Frappe stack is not configured." >&2; exit 1; }

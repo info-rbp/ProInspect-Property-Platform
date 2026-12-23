@@ -31,6 +31,8 @@ username="$(printf '%s\n' "$fixture_values" | sed -n '1p')"
 password="$(printf '%s\n' "$fixture_values" | sed -n '2p')"
 [[ "$username" =~ ^[A-Za-z0-9._-]+$ && "$password" =~ ^[A-Za-z0-9._~-]+$ ]] || { echo "Fixture contains unsupported characters." >&2; exit 1; }
 
+# single quotes are intentional: the inner script expands inside the container.
+# shellcheck disable=SC2016
 client_json="$(services_compose exec -T keycloak bash -ec '
   set -euo pipefail
   KCADM=/opt/keycloak/bin/kcadm.sh
@@ -71,6 +73,8 @@ if web.get("attributes", {}).get("pkce.code.challenge.method") != "S256":
 print("Realm client least-privilege checks passed.")
 ' <<< "$client_json"
 
+# single quotes are intentional: the inner script expands inside the container.
+# shellcheck disable=SC2016
 container_output="$(printf '%s\n%s\n' "$username" "$password" | services_compose exec -T keycloak bash -ec '
 set -euo pipefail
 IFS= read -r username
