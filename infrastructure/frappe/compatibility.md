@@ -81,3 +81,35 @@ https://github.com/frappe/telephony
 Validation status:
 
 Pending remote image rebuild and site installation.
+
+## COMP-003 — Helpdesk duplicate Tag.color field
+
+Observed error:
+
+A field with the name color already exists in Tag.
+
+Root cause:
+
+Frappe Framework version-16 provides Tag.color as a
+standard Select field. Helpdesk attempts to create
+an equivalent custom field during its after_install hook.
+
+Resolution:
+
+Apply patches/fix_helpdesk_tag_color.py.
+
+The patch preserves the standard Framework field,
+checks field compatibility and excludes only the
+redundant Helpdesk custom field declaration.
+
+No existing database fields or records are deleted.
+
+Upstream references:
+
+https://github.com/frappe/frappe/blob/version-16/frappe/desk/doctype/tag/tag.json
+https://github.com/frappe/helpdesk/blob/version-16/helpdesk/setup/install.py
+
+Validation:
+
+Local installation and permanent image deployment
+must be verified before closing this compatibility issue.

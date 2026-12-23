@@ -12,6 +12,7 @@ ARG CACHE_BUST=""
 USER frappe
 
 COPY --chown=frappe:0 patches/fix_helpdesk_email_import.py /tmp/fix_helpdesk_email_import.py
+COPY --chown=frappe:0 patches/fix_helpdesk_tag_color.py /tmp/fix_helpdesk_tag_color.py
 
 # Apply group permissions after app installation and cleanup, before the runtime COPY.
 RUN --mount=type=secret,id=apps_json,target=/opt/frappe/apps.json,uid=1000,gid=0 \
@@ -33,6 +34,7 @@ RUN --mount=type=secret,id=apps_json,target=/opt/frappe/apps.json,uid=1000,gid=0
 WORKDIR /home/frappe/frappe-bench
 
 RUN python3 /tmp/fix_helpdesk_email_import.py
+RUN python3 /tmp/fix_helpdesk_tag_color.py
 
 RUN bench build --app frappe
 RUN bench build --app erpnext

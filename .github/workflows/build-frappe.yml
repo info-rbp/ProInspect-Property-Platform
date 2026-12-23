@@ -81,6 +81,9 @@ jobs:
           cp infrastructure/frappe/patches/fix_helpdesk_email_import.py \
             "$BUILD_DIR/patches/fix_helpdesk_email_import.py"
 
+          cp infrastructure/frappe/patches/fix_helpdesk_tag_color.py \
+            "$BUILD_DIR/patches/fix_helpdesk_tag_color.py"
+
           python3 -m json.tool "$BUILD_DIR/apps.json"
 
           echo "BUILD_DIR=$BUILD_DIR" >> "$GITHUB_ENV"
