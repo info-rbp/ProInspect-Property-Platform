@@ -1,0 +1,227 @@
+name: Build ProInspect Frappe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proinspect-frappe-build
+  cancel-in-progress: false
+
+env:
+  IMAGE_NAME: ghcr.io/info-rbp/proinspect-frappe
+  FRAPPE_BRANCH: version-16
+  FRAPPE_PATH: https://github.com/frappe/frappe
+
+jobs:
+  build-arm64:
+    name: Build and publish ARM64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout ProInspect repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Inspect runner resources
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          uname -a
+          uname -m
+          free -h
+          nproc
+          df -h
+          docker version
+          docker system df
+
+      - name: Prepare build workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          BUILD_DIR="$RUNNER_TEMP/frappe_docker"
+
+          REVISION="$(tr -d '[:space:]' \
+            < infrastructure/frappe/frappe-docker-revision.txt)"
+
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+
+          git init "$BUILD_DIR"
+
+          git -C "$BUILD_DIR" remote add origin \
+            https://github.com/frappe/frappe_docker.git
+
+          git -C "$BUILD_DIR" fetch \
+            --depth 1 origin "$REVISION"
+
+          git -C "$BUILD_DIR" checkout \
+            --detach FETCH_HEAD
+
+          test "$(git -C "$BUILD_DIR" rev-parse HEAD)" \
+            = "$REVISION"
+
+          mkdir -p "$BUILD_DIR/patches"
+
+          cp infrastructure/frappe/apps.json \
+            "$BUILD_DIR/apps.json"
+
+          cp infrastructure/frappe/Containerfile \
+            "$BUILD_DIR/images/layered/Containerfile.proinspect"
+
+          cp infrastructure/frappe/patches/fix_helpdesk_email_import.py \
+            "$BUILD_DIR/patches/fix_helpdesk_email_import.py"
+
+          python3 -m json.tool "$BUILD_DIR/apps.json"
+
+          echo "BUILD_DIR=$BUILD_DIR" >> "$GITHUB_ENV"
+
+      - name: Configure Docker Buildx
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docker buildx create \
+            --name proinspect-builder \
+            --driver docker-container \
+            --use
+
+          docker buildx inspect --bootstrap
+
+      - name: Build Frappe ARM64 image
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docker buildx build \
+            --platform linux/arm64 \
+            --progress plain \
+            --load \
+            --build-arg "FRAPPE_BRANCH=$FRAPPE_BRANCH" \
+            --build-arg "FRAPPE_PATH=$FRAPPE_PATH" \
+            --build-arg "CACHE_BUST=$GITHUB_SHA" \
+            --secret "id=apps_json,src=$BUILD_DIR/apps.json" \
+            --label "org.opencontainers.image.source=https://github.com/info-rbp/ProInspect-Property-Platform" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "proinspect/frappe:ci-arm64" \
+            --file "$BUILD_DIR/images/layered/Containerfile.proinspect" \
+            "$BUILD_DIR" \
+            2>&1 | tee "$RUNNER_TEMP/frappe-build.log"
+
+      - name: Verify image architecture
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ARCHITECTURE="$(docker image inspect \
+            proinspect/frappe:ci-arm64 \
+            --format '{{.Os}}/{{.Architecture}}')"
+
+          echo "$ARCHITECTURE"
+
+          test "$ARCHITECTURE" = "linux/arm64"
+
+      - name: Verify Frappe applications
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docker run --rm \
+            --entrypoint bash \
+            proinspect/frappe:ci-arm64 \
+            -lc '
+              set -euo pipefail
+
+              cd /home/frappe/frappe-bench
+
+              for app in frappe erpnext hrms crm helpdesk insights
+              do
+                test -d "apps/$app"
+                echo "Verified application: $app"
+              done
+
+              bench version
+
+              test -d assets
+              test -n "$(find assets -type f -print -quit)"
+
+              env/bin/python -c \
+                "import frappe, erpnext, hrms, crm, helpdesk, insights; print(\"Python imports verified\")"
+
+              echo "Image verification completed"
+            '
+
+      - name: Authenticate to GitHub Container Registry
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          echo "$GHCR_TOKEN" | docker login ghcr.io \
+            --username "$GITHUB_ACTOR" \
+            --password-stdin
+
+      - name: Tag verified image
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docker tag proinspect/frappe:ci-arm64 \
+            "$IMAGE_NAME:16-dev"
+
+          docker tag proinspect/frappe:ci-arm64 \
+            "$IMAGE_NAME:sha-$GITHUB_SHA"
+
+      - name: Publish verified image
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docker push "$IMAGE_NAME:sha-$GITHUB_SHA"
+
+          docker push "$IMAGE_NAME:16-dev"
+
+      - name: Record build summary
+        shell: bash
+        run: |
+          {
+            echo "## ProInspect Frappe build"
+            echo ""
+            echo "- Architecture: linux/arm64"
+            echo "- Framework: $FRAPPE_BRANCH"
+            echo "- Image: $IMAGE_NAME:16-dev"
+            echo "- Commit image: $IMAGE_NAME:sha-$GITHUB_SHA"
+            echo "- Source commit: $GITHUB_SHA"
+            echo "- Applications: Frappe, ERPNext, HRMS, CRM, Helpdesk, Insights"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Collect diagnostic information
+        if: always()
+        shell: bash
+        run: |
+          free -h
+          df -h
+          docker system df
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frappe-arm64-build-log
+          path: ${{ runner.temp }}/frappe-build.log
+          if-no-files-found: ignore
+          retention-days: 3
+
+      - name: Log out of registry
+        if: always()
+        run: docker logout ghcr.io
