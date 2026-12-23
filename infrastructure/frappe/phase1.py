@@ -166,7 +166,9 @@ def main(mode, site=None):
     for dt, name in [('HD Service Level Agreement', DEFAULT_SLA),
                      ('HD Article Category', DEFAULT_ARTICLE_CATEGORY),
                      ('HD Ticket Priority', 'High'), ('HD Ticket Status', 'Open')]:
-        require(frappe.db.exists(dt, name), dt)
+        # HD Article Category uses a hashed name; its default is identified by category_name.
+        key = {'category_name': name} if dt == 'HD Article Category' else name
+        require(frappe.db.exists(dt, key), dt)
     require(frappe.get_meta('Tag').get_field('color').fieldtype == 'Select'
             and not frappe.db.exists('Custom Field', {'dt': 'Tag', 'fieldname': 'color'}), 'Tag.color')
     if mode == 'records':
