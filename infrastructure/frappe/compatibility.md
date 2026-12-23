@@ -47,3 +47,37 @@ and compile application assets in separate Docker layers.
 Validation status:
 
 Pending successful remote build.
+
+## COMP-002 — Helpdesk Telephony dependency
+
+Affected component:
+
+Frappe Helpdesk v16.3.0
+
+Observed error:
+
+ModuleNotFoundError: No module named 'telephony'
+
+Root cause:
+
+Helpdesk requires the separate Frappe Telephony application.
+
+Resolution:
+
+Include https://github.com/frappe/telephony using the
+develop branch in the Docker application manifest.
+
+Compile and verify Telephony before installing Helpdesk
+on the Frappe site.
+
+External telephone provider configuration is not required
+for the initial installation.
+
+References:
+
+https://github.com/frappe/helpdesk/issues/4232
+https://github.com/frappe/telephony
+
+Validation status:
+
+Pending remote image rebuild and site installation.

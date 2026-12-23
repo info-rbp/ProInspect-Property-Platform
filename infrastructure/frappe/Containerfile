@@ -39,6 +39,7 @@ RUN bench build --app erpnext
 RUN bench build --app hrms
 RUN bench build --app crm
 RUN bench build --app insights
+RUN bench build --app telephony
 RUN bench build --app helpdesk
 
 RUN echo "{}" > sites/common_site_config.json && \
