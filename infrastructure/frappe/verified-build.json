@@ -1,0 +1,40 @@
+{
+  "verification_date": "2026-12-23",
+  "workflow": "Build ProInspect Frappe",
+  "workflow_run_id": 51263508606,
+  "build_duration_seconds": 1070,
+  "build_status": "success",
+  "architecture": "linux/arm64",
+  "source_commit": "b596cff7dc295b803d1ab4000aaed814d1344e05",
+  "registry": "ghcr.io/info-rbp/proinspect-frappe",
+  "digest": "sha256:5e043088f96e9d177ed5323053222db2b4213b5d84dc306d87cadc818999774c",
+  "applications": {
+    "frappe": "16.68.0",
+    "erpnext": "16.64.0",
+    "hrms": "16.61.0",
+    "crm": "16.10.0",
+    "insights": "3.52.2",
+    "telephony": "0.0.1",
+    "helpdesk": "16.3.0"
+  },
+  "compatibility_patches": [
+    "fix_helpdesk_email_import.py",
+    "fix_helpdesk_tag_color.py"
+  ],
+  "verification": {
+    "image_compilation": "passed",
+    "image_publication": "passed",
+    "local_image_download": "passed",
+    "application_installation": "passed",
+    "helpdesk_default_records": "passed",
+    "database_migration": "passed",
+    "background_workers": "passed",
+    "http_api": "passed",
+    "site_backup": "passed",
+    "infrastructure_backup": "passed",
+    "flow_server": "requires_review",
+    "browser_functional_tests": "pending",
+    "backup_restoration_test": "pending",
+    "production_readiness": "pending"
+  }
+}
