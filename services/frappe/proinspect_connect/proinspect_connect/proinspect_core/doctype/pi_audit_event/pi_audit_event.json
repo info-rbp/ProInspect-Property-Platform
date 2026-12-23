@@ -1,0 +1,98 @@
+{
+  "actions": [],
+  "allow_rename": 0,
+  "creation": "2026-12-23 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "event_type",
+    "actor_ref",
+    "resource_type",
+    "resource_id",
+    "request_id",
+    "outcome",
+    "metadata_json",
+    "occurred_at"
+  ],
+  "fields": [
+    {
+      "fieldname": "event_type",
+      "fieldtype": "Data",
+      "label": "Event Type",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "actor_ref",
+      "fieldtype": "Data",
+      "label": "Actor Reference",
+      "reqd": 1
+    },
+    {
+      "fieldname": "resource_type",
+      "fieldtype": "Data",
+      "label": "Resource Type",
+      "reqd": 1
+    },
+    {
+      "fieldname": "resource_id",
+      "fieldtype": "Data",
+      "label": "Resource Identifier"
+    },
+    {
+      "fieldname": "request_id",
+      "fieldtype": "Data",
+      "label": "Request Identifier",
+      "reqd": 1
+    },
+    {
+      "fieldname": "outcome",
+      "fieldtype": "Select",
+      "label": "Outcome",
+      "options": "allowed\ndenied\nfailed",
+      "default": "failed",
+      "reqd": 1
+    },
+    {
+      "fieldname": "metadata_json",
+      "fieldtype": "Code",
+      "label": "Sanitised Metadata JSON",
+      "options": "JSON"
+    },
+    {
+      "fieldname": "occurred_at",
+      "fieldtype": "Datetime",
+      "label": "Occurred At",
+      "reqd": 1
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "links": [],
+  "modified": "2026-12-23 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "ProInspect Core",
+  "name": "PI Audit Event",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 0,
+      "delete": 0,
+      "email": 0,
+      "export": 1,
+      "print": 0,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 0,
+      "write": 0
+    }
+  ],
+  "row_format": "Dynamic",
+  "sort_field": "creation",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 0,
+  "autoname": "hash",
+  "title_field": "event_type"
+}

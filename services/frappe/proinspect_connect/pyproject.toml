@@ -1,0 +1,13 @@
+[project]
+name = "proinspect_connect"
+version = "0.1.0"
+description = "ProInspect technical integration foundations for Frappe"
+requires-python = ">=3.11"
+dependencies = []
+
+[build-system]
+requires = ["flit_core==3.12.0"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=16.0.0,<17.0.0"

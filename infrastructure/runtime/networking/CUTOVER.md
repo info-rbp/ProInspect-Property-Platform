@@ -1,4 +1,7 @@
 # Tunnel and hostname cutover
+
+> Status (2026-12-23): runbook only; no tunnel start, DNS/CNAME change, Worker domain edit or service cutover was executed during the Phase 1 closeout. The canonical domain discrepancy (`proinspect.system` vs `proinspect.systems`) remains unresolved, and the candidate registry's 12th host `test-contractors.proinspect.systems` has no verified live Cloudflare route. Obtain owner/domain authorization before any change; see [OPEN_BLOCKERS_REGISTER.md](../../../docs/registers/OPEN_BLOCKERS_REGISTER.md), [STORAGE_AND_CLOUDFLARE.md](../../../docs/architecture/STORAGE_AND_CLOUDFLARE.md) and [DEPLOYMENT_SEQUENCE.md](../../../docs/operations/DEPLOYMENT_SEQUENCE.md).
+
 Tunnel proinspect-property-platform-runtime already exists with the ingress in tunnel-ingress.json. Do not create another tunnel. Retrieve its connector token from Cloudflare Zero Trust > Networks > Tunnels, save it as TUNNEL_TOKEN=... in ignored .local/tunnel.env, then run bash scripts/start-tunnel.sh. Never send the token through chat or GitHub.
 
 Once the connector is healthy and each service is installed, attach the upstream app to the corresponding named Docker network and give the specified service alias:

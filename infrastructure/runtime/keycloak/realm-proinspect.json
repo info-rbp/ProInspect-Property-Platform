@@ -1,0 +1,76 @@
+{
+  "realm": "proinspect",
+  "enabled": true,
+  "displayName": "ProInspect Development",
+  "displayNameHtml": "ProInspect Development",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "registrationEmailAsUsername": false,
+  "editUsernameAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "verifyEmail": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "maxFailureWaitSeconds": 900,
+  "failureFactor": 10,
+  "waitIncrementSeconds": 60,
+  "passwordPolicy": "length(12) and notUsername",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "offlineSessionIdleTimeout": 2592000,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "eventsEnabled": false,
+  "adminEventsEnabled": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "platform-user",
+        "description": "Technical realm role for authenticated development shells. Authorisation is enforced server-side and is not granted by this role."
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "proinspect-web",
+      "name": "ProInspect web application shells (PKCE public client)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": true,
+      "fullScopeAllowed": false,
+      "redirectUris": [
+        "https://test.proinspect.systems/auth/callback",
+        "https://test-admin.proinspect.systems/auth/callback",
+        "https://test-clients.proinspect.systems/auth/callback",
+        "https://test-tenants.proinspect.systems/auth/callback",
+        "https://test-contractors.proinspect.systems/auth/callback",
+        "https://test-leasing.proinspect.systems/auth/callback",
+        "https://test-bookings.proinspect.systems/auth/callback",
+        "https://test-onboarding.proinspect.systems/auth/callback"
+      ],
+      "webOrigins": [
+        "https://test.proinspect.systems",
+        "https://test-admin.proinspect.systems",
+        "https://test-clients.proinspect.systems",
+        "https://test-tenants.proinspect.systems",
+        "https://test-contractors.proinspect.systems",
+        "https://test-leasing.proinspect.systems",
+        "https://test-bookings.proinspect.systems",
+        "https://test-onboarding.proinspect.systems"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "https://test.proinspect.systems/*##https://test-admin.proinspect.systems/*##https://test-clients.proinspect.systems/*##https://test-tenants.proinspect.systems/*##https://test-contractors.proinspect.systems/*##https://test-leasing.proinspect.systems/*##https://test-bookings.proinspect.systems/*##https://test-onboarding.proinspect.systems/*"
+      }
+    }
+  ]
+}

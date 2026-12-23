@@ -1,7 +1,8 @@
+import sys
 from pathlib import Path
 import ast
 
-bench = Path("/home/frappe/frappe-bench")
+bench = Path(sys.argv[1]) if len(sys.argv) == 2 else Path("/home/frappe/frappe-bench")
 
 path = bench / "apps/helpdesk/helpdesk/setup/install.py"
 
@@ -12,16 +13,6 @@ source = path.read_text()
 
 marker = "def get_custom_fields():"
 patched_marker = "def _proinspect_original_get_custom_fields():"
-
-if patched_marker in source:
-    print("SUCCESS: Tag color compatibility patch already applied")
-    raise SystemExit(0)
-
-if source.count(marker) != 1:
-    raise SystemExit(
-        "ERROR: Unexpected Helpdesk installation source. "
-        "Manual review required."
-    )
 
 replacement = '''def get_custom_fields():
     """Reuse the standard Framework Tag.color field when compatible."""
@@ -44,7 +35,7 @@ replacement = '''def get_custom_fields():
     ]
 
     if not candidates:
-        return fields
+        frappe.throw("Missing Helpdesk Tag.color definition")
 
     if len(candidates) != 1:
         frappe.throw("Unexpected Helpdesk Tag.color definitions")
@@ -90,6 +81,15 @@ replacement = '''def get_custom_fields():
 
 
 def _proinspect_original_get_custom_fields():'''
+
+ast.parse(source)
+original = source.replace(replacement, marker)
+if original.count('"fieldname": "color"') != 1 or original.count(marker) != 1:
+    raise SystemExit("Unexpected Helpdesk Tag.color source; review upstream")
+if patched_marker in source:
+    if source.count(patched_marker) != 1 or replacement not in source:
+        raise SystemExit("Incomplete Tag.color patch")
+    raise SystemExit(0)
 
 updated = source.replace(marker, replacement, 1)
 

@@ -1,23 +1,53 @@
 name: Build ProInspect Frappe
 
+# Release controls:
+# - Candidate: main push or manual channel=candidate builds and publishes only an
+#   immutable commit tag (sha-<full commit>) and records its digest. It never
+#   retags or publishes 16-dev.
+# - Accepted: manual channel=accept verifies an existing digest behind the
+#   protected frappe-accepted environment and records acceptance evidence.
+# - Approved: manual channel=approve verifies an existing digest behind the
+#   protected frappe-approved environment and only then promotes 16-dev.
+# GitHub environment reviewers/protection rules are external prerequisites.
+
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-frappe.yml"
+      - "infrastructure/frappe/**"
+      - "services/frappe/proinspect_connect/**"
   workflow_dispatch:
+    inputs:
+      channel:
+        description: "candidate build, digests acceptance or approved 16-dev promotion"
+        required: true
+        default: candidate
+        type: choice
+        options:
+          - candidate
+          - accept
+          - approve
+      digest:
+        description: "Immutable sha256 digest (accept/approve channels only)"
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: proinspect-frappe-build
+  group: proinspect-frappe-release
   cancel-in-progress: false
 
 env:
   IMAGE_NAME: ghcr.io/info-rbp/proinspect-frappe
-  FRAPPE_BRANCH: version-16
   FRAPPE_PATH: https://github.com/frappe/frappe
 
 jobs:
-  build-arm64:
-    name: Build and publish ARM64
+  candidate-build:
+    name: Candidate ARM64 build and immutable commit publication
+    if: github.event_name == 'push' || inputs.channel == 'candidate'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 180
 
@@ -27,7 +57,7 @@ jobs:
 
     steps:
       - name: Checkout ProInspect repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -70,6 +100,12 @@ jobs:
           test "$(git -C "$BUILD_DIR" rev-parse HEAD)" \
             = "$REVISION"
 
+          python3 infrastructure/frappe/lock.py audit
+          python3 infrastructure/frappe/test_phase1.py
+          python3 -m unittest discover \
+            -s services/frappe/proinspect_connect/tests -p 'test_*.py'
+          python3 infrastructure/runtime/scripts/frappe_ci.py --validate
+          cp infrastructure/frappe/{sources.lock.json,python.lock,lock.py,phase1.py} "$BUILD_DIR/"
           mkdir -p "$BUILD_DIR/patches"
 
           cp infrastructure/frappe/apps.json \
@@ -83,6 +119,27 @@ jobs:
 
           cp infrastructure/frappe/patches/fix_helpdesk_tag_color.py \
             "$BUILD_DIR/patches/fix_helpdesk_tag_color.py"
+
+          python3 - "$BUILD_DIR" <<'PY'
+          import json
+          import shutil
+          import sys
+          from pathlib import Path
+
+          build = Path(sys.argv[1])
+          local = build / "local-apps"
+          local.mkdir(exist_ok=True)
+          manifest = json.loads(Path("infrastructure/frappe/sources.lock.json").read_text())
+          for app in manifest.get("localApps", []):
+              source = Path(app["path"])
+              if not source.is_dir():
+                  raise SystemExit("Missing local app source: " + app["path"])
+              shutil.copytree(
+                  source,
+                  local / app["name"],
+                  ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"),
+              )
+          PY
 
           python3 -m json.tool "$BUILD_DIR/apps.json"
 
@@ -109,7 +166,6 @@ jobs:
             --platform linux/arm64 \
             --progress plain \
             --load \
-            --build-arg "FRAPPE_BRANCH=$FRAPPE_BRANCH" \
             --build-arg "FRAPPE_PATH=$FRAPPE_PATH" \
             --build-arg "CACHE_BUST=$GITHUB_SHA" \
             --secret "id=apps_json,src=$BUILD_DIR/apps.json" \
@@ -119,6 +175,9 @@ jobs:
             --file "$BUILD_DIR/images/layered/Containerfile.proinspect" \
             "$BUILD_DIR" \
             2>&1 | tee "$RUNNER_TEMP/frappe-build.log"
+
+      - name: Release temporary build cache before site acceptance
+        run: docker buildx rm proinspect-builder
 
       - name: Verify image architecture
         shell: bash
@@ -146,22 +205,26 @@ jobs:
 
               cd /home/frappe/frappe-bench
 
-              for app in frappe erpnext hrms crm telephony helpdesk insights
-              do
-                test -d "apps/$app"
-                echo "Verified application: $app"
-              done
+              env/bin/python /opt/phase1.py verify-image
 
+              command -v ps
+              ps --version
+              env/bin/flow --version
               bench version
 
               test -d assets
               test -n "$(find assets -type f -print -quit)"
 
-              env/bin/python -c \
-                "import frappe, erpnext, hrms, crm, telephony, helpdesk, insights; print(\"Python imports verified\")"
-
               echo "Image verification completed"
             '
+
+      - name: Exercise disposable site acceptance and restore
+        run: |
+          set -euo pipefail
+          image_id="$(docker image inspect --format '{{.Id}}' proinspect/frappe:ci-arm64)"
+          python3 -u infrastructure/runtime/scripts/frappe_ci.py --apply
+          test "$image_id" = "$(docker image inspect --format '{{.Id}}' proinspect/frappe:ci-arm64)"
+          echo "TESTED_ID=$image_id" >> "$GITHUB_ENV"
 
       - name: Authenticate to GitHub Container Registry
         shell: bash
@@ -174,39 +237,89 @@ jobs:
             --username "$GITHUB_ACTOR" \
             --password-stdin
 
-      - name: Tag verified image
+      - name: Publish immutable commit image only
         shell: bash
         run: |
           set -euo pipefail
 
-          docker tag proinspect/frappe:ci-arm64 \
-            "$IMAGE_NAME:16-dev"
+          commit_tag="$IMAGE_NAME:sha-$GITHUB_SHA"
 
-          docker tag proinspect/frappe:ci-arm64 \
-            "$IMAGE_NAME:sha-$GITHUB_SHA"
+          if docker buildx imagetools inspect "$commit_tag" >/dev/null 2>&1; then
+            echo "Refusing to overwrite existing immutable commit tag: $commit_tag" >&2
+            exit 1
+          fi
 
-      - name: Publish verified image
+          docker tag "$TESTED_ID" "$commit_tag"
+          docker push "$commit_tag"
+
+          published="$(docker image inspect "$commit_tag" --format '{{index .RepoDigests 0}}')"
+          [[ "$published" =~ ^${IMAGE_NAME}@sha256:[a-f0-9]{64}$ ]]
+          digest="${published#*@}"
+          echo "PUBLISHED_DIGEST=$digest" >> "$GITHUB_ENV"
+          echo "PUBLISHED_REFERENCE=$published" >> "$GITHUB_ENV"
+
+      - name: Record candidate evidence
         shell: bash
         run: |
           set -euo pipefail
 
-          docker push "$IMAGE_NAME:sha-$GITHUB_SHA"
+          python3 - "$RUNNER_TEMP/frappe-candidate.json" <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
 
-          docker push "$IMAGE_NAME:16-dev"
+          manifest = json.loads(Path("infrastructure/frappe/sources.lock.json").read_text())
+          data = {
+              "channel": "candidate",
+              "status": "awaiting-acceptance",
+              "image": os.environ["IMAGE_NAME"],
+              "reference": os.environ["PUBLISHED_REFERENCE"],
+              "digest": os.environ["PUBLISHED_DIGEST"],
+              "sourceCommit": os.environ["GITHUB_SHA"],
+              "testedImageId": os.environ["TESTED_ID"],
+              "workflowRunId": os.environ["GITHUB_RUN_ID"],
+              "arch": "linux/arm64",
+              "upstreamApplications": [
+                  {"name": app["name"], "version": app["version"]} for app in manifest["apps"]
+              ],
+              "localApplications": [
+                  {"name": app["name"], "version": app["version"]}
+                  for app in manifest.get("localApps", [])
+              ],
+          }
+          Path(sys.argv[1]).write_text(json.dumps(data, indent=2) + "\n")
 
-      - name: Record build summary
-        shell: bash
-        run: |
-          {
-            echo "## ProInspect Frappe build"
-            echo ""
-            echo "- Architecture: linux/arm64"
-            echo "- Framework: $FRAPPE_BRANCH"
-            echo "- Image: $IMAGE_NAME:16-dev"
-            echo "- Commit image: $IMAGE_NAME:sha-$GITHUB_SHA"
-            echo "- Source commit: $GITHUB_SHA"
-            echo "- Applications: Frappe, ERPNext, HRMS, CRM, Telephony, Helpdesk, Insights"
-          } >> "$GITHUB_STEP_SUMMARY"
+          upstream = ", ".join(
+              app["name"] + " " + app["version"] for app in manifest["apps"]
+          )
+          local = ", ".join(
+              app["name"] + " " + app["version"] for app in manifest.get("localApps", [])
+          )
+          lines = [
+              "## ProInspect Frappe candidate",
+              "",
+              "- Architecture: linux/arm64",
+              "- Tested image ID: " + os.environ["TESTED_ID"],
+              "- Immutable reference: " + os.environ["PUBLISHED_REFERENCE"],
+              "- Digest: " + os.environ["PUBLISHED_DIGEST"],
+              "- Source commit: " + os.environ["GITHUB_SHA"],
+              "- Channel: candidate only; 16-dev was not modified",
+              "- Upstream applications: " + upstream,
+              "- Local ProInspect applications: " + (local or "none"),
+              "- Complete intended application set installed and verified during disposable site acceptance",
+          ]
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
+              summary.write("\n".join(lines) + "\n")
+          PY
+
+      - name: Upload candidate digest evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frappe-candidate-digest-${{ github.run_id }}
+          path: ${{ runner.temp }}/frappe-candidate.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Collect diagnostic information
         if: always()
@@ -218,12 +331,181 @@ jobs:
 
       - name: Upload build log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: frappe-arm64-build-log
           path: ${{ runner.temp }}/frappe-build.log
           if-no-files-found: ignore
           retention-days: 3
+
+      - name: Log out of registry
+        if: always()
+        run: docker logout ghcr.io
+
+  accept-digest:
+    name: Accept existing digest (protected environment)
+    if: github.event_name == 'workflow_dispatch' && inputs.channel == 'accept'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    environment: frappe-accepted
+
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Validate digest input
+        shell: bash
+        env:
+          DIGEST_INPUT: ${{ inputs.digest }}
+        run: |
+          set -euo pipefail
+
+          [[ "$DIGEST_INPUT" =~ ^sha256:[a-f0-9]{64}$ ]] || {
+            echo "digest must be an immutable sha256:<64 hex> value" >&2
+            exit 1
+          }
+          echo "ACCEPT_DIGEST=$DIGEST_INPUT" >> "$GITHUB_ENV"
+
+      - name: Authenticate to GitHub Container Registry
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "$GHCR_TOKEN" | docker login ghcr.io \
+            --username "$GITHUB_ACTOR" \
+            --password-stdin
+
+      - name: Verify digest exists in registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker buildx imagetools inspect "$IMAGE_NAME@$ACCEPT_DIGEST" >/dev/null
+
+      - name: Record acceptance evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/frappe-accepted.json" <<JSON
+          {
+            "channel": "accepted",
+            "status": "accepted",
+            "image": "$IMAGE_NAME",
+            "digest": "$ACCEPT_DIGEST",
+            "acceptedBy": "$GITHUB_ACTOR",
+            "workflowRunId": "$GITHUB_RUN_ID",
+            "timestamp": "$(date -u +%FT%TZ)"
+          }
+          JSON
+          {
+            echo "## Frappe digest accepted"
+            echo ""
+            echo "- Reference: $IMAGE_NAME@$ACCEPT_DIGEST"
+            echo "- Environment: frappe-accepted"
+            echo "- Actor: $GITHUB_ACTOR"
+            echo "- No image build, retag or 16-dev publication occurred"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload acceptance evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frappe-accepted-digest-${{ github.run_id }}
+          path: ${{ runner.temp }}/frappe-accepted.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Log out of registry
+        if: always()
+        run: docker logout ghcr.io
+
+  approve-digest:
+    name: Promote approved digest to 16-dev (protected environment)
+    if: github.event_name == 'workflow_dispatch' && inputs.channel == 'approve'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    environment: frappe-approved
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Validate digest input
+        shell: bash
+        env:
+          DIGEST_INPUT: ${{ inputs.digest }}
+        run: |
+          set -euo pipefail
+
+          [[ "$DIGEST_INPUT" =~ ^sha256:[a-f0-9]{64}$ ]] || {
+            echo "digest must be an immutable sha256:<64 hex> value" >&2
+            exit 1
+          }
+          echo "APPROVE_DIGEST=$DIGEST_INPUT" >> "$GITHUB_ENV"
+
+      - name: Authenticate to GitHub Container Registry
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "$GHCR_TOKEN" | docker login ghcr.io \
+            --username "$GITHUB_ACTOR" \
+            --password-stdin
+
+      - name: Verify digest exists before promotion
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker buildx imagetools inspect "$IMAGE_NAME@$APPROVE_DIGEST" >/dev/null
+
+      - name: Promote approved digest to 16-dev without rebuilding
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docker buildx imagetools create \
+            --tag "$IMAGE_NAME:16-dev" \
+            "$IMAGE_NAME@$APPROVE_DIGEST"
+
+          promoted="$(docker buildx imagetools inspect "$IMAGE_NAME:16-dev" --format '{{json .Manifest}}' | python3 -c 'import json,sys; print(json.load(sys.stdin).get("digest", ""))')"
+          echo "PROMOTED_MANIFEST_DIGEST=${promoted:-unknown}" >> "$GITHUB_ENV"
+
+      - name: Record promotion evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/frappe-approved.json" <<JSON
+          {
+            "channel": "approved",
+            "status": "promoted",
+            "image": "$IMAGE_NAME",
+            "sourceDigest": "$APPROVE_DIGEST",
+            "tag": "$IMAGE_NAME:16-dev",
+            "promotedManifestDigest": "${PROMOTED_MANIFEST_DIGEST:-unknown}",
+            "approvedBy": "$GITHUB_ACTOR",
+            "workflowRunId": "$GITHUB_RUN_ID",
+            "timestamp": "$(date -u +%FT%TZ)"
+          }
+          JSON
+          {
+            echo "## Frappe 16-dev promotion"
+            echo ""
+            echo "- Approved source digest: $IMAGE_NAME@$APPROVE_DIGEST"
+            echo "- Tag updated: $IMAGE_NAME:16-dev"
+            echo "- Environment: frappe-approved"
+            echo "- Actor: $GITHUB_ACTOR"
+            echo "- No source rebuild occurred in this job"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload promotion evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frappe-approved-digest-${{ github.run_id }}
+          path: ${{ runner.temp }}/frappe-approved.json
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Log out of registry
         if: always()

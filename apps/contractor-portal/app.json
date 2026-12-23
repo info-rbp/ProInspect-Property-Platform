@@ -1,0 +1,7 @@
+{
+  "id": "contractor-portal",
+  "name": "Contractor Portal",
+  "hostname": "test-contractors.proinspect.systems",
+  "access": "authenticated",
+  "enabled": false
+}

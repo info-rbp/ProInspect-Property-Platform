@@ -11,12 +11,28 @@ permissions:
 jobs:
   foundation:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-      - run: npm test
+      - name: Node foundation and shell build tests
+        run: |
+          npm test
+          npm run build:apps
+      - name: Python technical foundations
+        run: |
+          python3 infrastructure/runtime/scripts/validate-pins.py
+          python3 infrastructure/frappe/lock.py audit
+          python3 infrastructure/frappe/test_phase1.py
+          python3 -m unittest discover -s services/frappe/proinspect_connect/tests -p 'test_*.py'
+          python3 -m compileall -q infrastructure/frappe infrastructure/runtime/scripts services/frappe/proinspect_connect
+      - name: Shell syntax
+        run: |
+          for script in infrastructure/runtime/scripts/*.sh; do bash -n "$script"; done
+          sh -n infrastructure/runtime/database/postgres-init.sh
+      - name: ShellCheck
+        run: shellcheck -x infrastructure/runtime/scripts/*.sh

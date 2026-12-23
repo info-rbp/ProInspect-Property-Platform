@@ -1,0 +1,3 @@
+# Resolve relative shellcheck source directives against each script directory.
+source-path=SCRIPTDIR
+external-sources=true

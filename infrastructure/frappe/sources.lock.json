@@ -1,0 +1,116 @@
+{
+  "status": "candidate, historical application commits unknown",
+  "verified": "2026-12-23",
+  "apps": [
+    {
+      "name": "frappe",
+      "url": "https://github.com/frappe/frappe",
+      "ref": "v16.68.0",
+      "version": "16.68.0",
+      "sha": "1e59ebb8121933131de8bea83d58e8e6c80ac43b",
+      "requires": []
+    },
+    {
+      "name": "erpnext",
+      "url": "https://github.com/frappe/erpnext",
+      "ref": "v16.64.0",
+      "version": "16.64.0",
+      "sha": "d22758970c61af330a666f1e2720eb8ed78750c4",
+      "requires": [
+        "frappe"
+      ]
+    },
+    {
+      "name": "hrms",
+      "url": "https://github.com/frappe/hrms",
+      "ref": "v16.61.0",
+      "version": "16.61.0",
+      "sha": "89e50d1d9ab6c6e9cc843f38d47b910baf6e88ba",
+      "requires": [
+        "frappe",
+        "erpnext"
+      ]
+    },
+    {
+      "name": "crm",
+      "url": "https://github.com/frappe/crm",
+      "ref": "v16.10.0",
+      "version": "16.10.0",
+      "sha": "3f710ff8f656032a52e9ba7a582d760d78df0d2a",
+      "requires": [
+        "frappe"
+      ]
+    },
+    {
+      "name": "telephony",
+      "url": "https://github.com/frappe/telephony",
+      "ref": "develop",
+      "version": "0.0.1",
+      "sha": "ce3eed5283b4145c4d9fd9e79f3fc24aff0a5896",
+      "requires": [
+        "frappe"
+      ]
+    },
+    {
+      "name": "helpdesk",
+      "url": "https://github.com/frappe/helpdesk",
+      "ref": "v16.3.0",
+      "version": "16.3.0",
+      "sha": "937f42f453c59e0ab4267360a50b687f6d5b3f45",
+      "requires": [
+        "frappe",
+        "telephony"
+      ]
+    },
+    {
+      "name": "insights",
+      "url": "https://github.com/frappe/insights",
+      "ref": "v3.52.2",
+      "version": "3.52.2",
+      "sha": "92b117a039cf0fbb075f3c39661140f4d83474dc",
+      "requires": [
+        "frappe"
+      ]
+    }
+  ],
+  "localApps": [
+    {
+      "name": "proinspect_connect",
+      "path": "services/frappe/proinspect_connect",
+      "version": "0.1.0",
+      "requires": [
+        "frappe"
+      ]
+    }
+  ],
+  "flow": {
+    "name": "frappe-flow",
+    "version": "0.1.31",
+    "url": "https://github.com/frappe/frappe",
+    "ref": "v16.68.0",
+    "sha": "1e59ebb8121933131de8bea83d58e8e6c80ac43b",
+    "path": "flow/harness",
+    "requires": [
+      "frappe",
+      "redis-queue",
+      "procps"
+    ]
+  },
+  "docker": {
+    "name": "frappe_docker",
+    "version": "unversioned",
+    "url": "https://github.com/frappe/frappe_docker",
+    "sha": "fb59606e4559f37d12cea0e140e149550b2f7d5e",
+    "ref": "run 51263508606",
+    "requires": []
+  },
+  "images": {
+    "axllent/mailpit:latest": "axllent/mailpit@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721",
+    "cloudflare/cloudflared:latest": "cloudflare/cloudflared@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4",
+    "mariadb:11.8": "mariadb@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8",
+    "postgres:17": "postgres@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57",
+    "redis:8.6-alpine": "redis@sha256:5624857f9a20b7d187dcf8d14b2aa7a5e4bf853ffb8658ceb83b6dfa74d6ab22",
+    "frappe/base:version-16": "frappe/base@sha256:31fc5c7c4d8bb175d70594d83e395ea2d549546cf5f07887a53c0e67cf17ec08",
+    "frappe/build:version-16": "frappe/build@sha256:4532d5555aaca3bf2278bed13eacb91253321ae710ee15faebf9774b243769eb"
+  }
+}

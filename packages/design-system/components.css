@@ -1,0 +1,105 @@
+/* Accessible baseline components shared by all ProInspect application shells. */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-family: var(--pi-font-sans); line-height: 1.5; }
+
+body {
+  margin: 0;
+  background: var(--pi-color-bg);
+  color: var(--pi-color-text);
+}
+
+.pi-skip-link {
+  position: absolute;
+  inset-inline-start: var(--pi-space-4);
+  inset-block-start: -4rem;
+  z-index: 100;
+  padding: var(--pi-space-2) var(--pi-space-4);
+  border-radius: var(--pi-radius);
+  background: var(--pi-color-accent);
+  color: var(--pi-color-accent-text);
+}
+
+.pi-skip-link:focus { inset-block-start: var(--pi-space-4); }
+
+:focus-visible {
+  outline: 3px solid var(--pi-color-focus);
+  outline-offset: 2px;
+}
+
+.pi-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.pi-shell__header,
+.pi-shell__footer {
+  background: var(--pi-color-surface);
+  border-block-end: 1px solid var(--pi-color-border);
+}
+
+.pi-shell__footer { border-block-start: 1px solid var(--pi-color-border); border-block-end: 0; }
+
+.pi-shell__inner {
+  width: min(100% - 2 * var(--pi-space-4), var(--pi-content-width));
+  margin-inline: auto;
+  padding-block: var(--pi-space-4);
+}
+
+.pi-shell__brand { font-weight: 700; margin: 0; }
+
+.pi-shell__nav ul {
+  list-style: none;
+  padding: 0;
+  margin: var(--pi-space-3) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pi-space-2);
+}
+
+.pi-shell__nav a,
+.pi-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: var(--pi-space-2) var(--pi-space-4);
+  border: 1px solid var(--pi-color-border);
+  border-radius: var(--pi-radius);
+  background: var(--pi-color-surface);
+  color: var(--pi-color-text);
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pi-button--primary {
+  background: var(--pi-color-accent);
+  border-color: var(--pi-color-accent);
+  color: var(--pi-color-accent-text);
+}
+
+.pi-card {
+  background: var(--pi-color-surface);
+  border: 1px solid var(--pi-color-border);
+  border-radius: var(--pi-radius);
+  box-shadow: var(--pi-shadow);
+  padding: var(--pi-space-6);
+}
+
+.pi-notice {
+  border-inline-start: 4px solid var(--pi-color-accent);
+  padding: var(--pi-space-3) var(--pi-space-4);
+  background: var(--pi-color-surface);
+  border-radius: var(--pi-radius);
+}
+
+.pi-notice--warning { border-inline-start-color: var(--pi-color-warning); }
+.pi-notice--error { border-inline-start-color: var(--pi-color-danger); }
+.pi-muted { color: var(--pi-color-muted); }
+
+.pi-state { padding: var(--pi-space-4); border: 1px dashed var(--pi-color-border); border-radius: var(--pi-radius); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}

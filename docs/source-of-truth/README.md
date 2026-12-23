@@ -7,3 +7,5 @@ The business source of truth is to be reviewed and approved progressively with t
 Requirement status: draft, under review, approved, implemented, superseded, rejected.
 
 Before business functionality is implemented, record the approved requirement identifier, approval evidence, owning system, acceptance criteria and impact on dependent applications. An absent or conflicting requirement blocks only the affected feature. Leave it disabled rather than inventing a rule.
+
+No business requirements are approved in the Phase 1 candidate tree. Phase 1 technical scope traceability is in [REQUIREMENTS_REGISTER.md](../registers/REQUIREMENTS_REGISTER.md) and the current candidate status is in [phase1-closeout-results.md](../implementation/phase1-closeout-results.md).

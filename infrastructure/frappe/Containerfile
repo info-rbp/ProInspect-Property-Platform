@@ -1,11 +1,8 @@
 # syntax=docker/dockerfile:1
 
-ARG FRAPPE_BRANCH=version-16
-ARG FRAPPE_IMAGE_PREFIX=frappe
+FROM frappe/build@sha256:4532d5555aaca3bf2278bed13eacb91253321ae710ee15faebf9774b243769eb AS builder
 
-FROM ${FRAPPE_IMAGE_PREFIX}/build:${FRAPPE_BRANCH} AS builder
-
-ARG FRAPPE_BRANCH=version-16
+ARG FRAPPE_BRANCH=pi-1e59ebb8121933131de8bea83d58e8e6c80ac43b
 ARG FRAPPE_PATH=https://github.com/frappe/frappe
 ARG CACHE_BUST=""
 
@@ -14,10 +11,14 @@ USER frappe
 COPY --chown=frappe:0 patches/fix_helpdesk_email_import.py /tmp/fix_helpdesk_email_import.py
 COPY --chown=frappe:0 patches/fix_helpdesk_tag_color.py /tmp/fix_helpdesk_tag_color.py
 
+COPY sources.lock.json python.lock lock.py apps.json /tmp/
+RUN python3 /tmp/lock.py prepare
+
 # Apply group permissions after app installation and cleanup, before the runtime COPY.
 RUN --mount=type=secret,id=apps_json,target=/opt/frappe/apps.json,uid=1000,gid=0 \
   : "${CACHE_BUST}" && \
-  export APP_INSTALL_ARGS="" && \
+  export GIT_CONFIG_GLOBAL=/tmp/pi.gitconfig UV_CONSTRAINT=/tmp/python.lock PIP_CONSTRAINT=/tmp/python.lock && \
+  cmp /tmp/apps.json /opt/frappe/apps.json && export APP_INSTALL_ARGS="" && \
   if [ -f /opt/frappe/apps.json ] && [ -s /opt/frappe/apps.json ]; then \
     export APP_INSTALL_ARGS="--apps_path=/opt/frappe/apps.json"; \
   fi && \
@@ -33,22 +34,21 @@ RUN --mount=type=secret,id=apps_json,target=/opt/frappe/apps.json,uid=1000,gid=0
 
 WORKDIR /home/frappe/frappe-bench
 
+COPY --chown=frappe:0 local-apps /tmp/local-apps
+RUN python3 /tmp/lock.py install-local-apps
+
+RUN python3 /tmp/lock.py verify
 RUN python3 /tmp/fix_helpdesk_email_import.py
 RUN python3 /tmp/fix_helpdesk_tag_color.py
+RUN python3 /tmp/fix_helpdesk_email_import.py && python3 /tmp/fix_helpdesk_tag_color.py
 
-RUN bench build --app frappe
-RUN bench build --app erpnext
-RUN bench build --app hrms
-RUN bench build --app crm
-RUN bench build --app insights
-RUN bench build --app telephony
-RUN bench build --app helpdesk
+RUN python3 /tmp/lock.py build-apps
 
 RUN echo "{}" > sites/common_site_config.json && \
   find apps -mindepth 1 -path "*/.git" | xargs rm -fr && \
   chmod -R g=u /home/frappe/frappe-bench
 
-FROM ${FRAPPE_IMAGE_PREFIX}/base:${FRAPPE_BRANCH} AS backend
+FROM frappe/base@sha256:31fc5c7c4d8bb175d70594d83e395ea2d549546cf5f07887a53c0e67cf17ec08 AS backend
 
 USER frappe
 
@@ -67,6 +67,10 @@ VOLUME [ \
 ]
 
 USER root
+RUN apt-get update && apt-get install -y --no-install-recommends procps && \
+    rm -rf /var/lib/apt/lists/* && install -d -o frappe -g 0 -m 0700 /home/frappe/frappe-bench/flow-server
+COPY phase1.py /opt/phase1.py
+COPY sources.lock.json /opt/sources.lock.json
 # Keep the frontend in sync with this checkout even when the base image is older.
 COPY resources/core/nginx/nginx-template.conf /templates/nginx/frappe.conf.template
 COPY --chmod=755 resources/core/nginx/nginx-entrypoint.sh /usr/local/bin/nginx-entrypoint.sh
@@ -80,6 +84,7 @@ COPY resources/core/start.sh /usr/local/bin/start.sh
 RUN chmod 755 /usr/local/bin/start.sh
 
 USER frappe
+RUN command -v ps && ps --version && env/bin/flow --version
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
 CMD ["start.sh"]

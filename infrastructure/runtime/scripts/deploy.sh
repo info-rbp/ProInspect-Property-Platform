@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck source=common.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/common.sh"
 # Explicitly selected source-controlled update; never auto-execute arbitrary public PR code.
 target="${1:-}"

@@ -1,0 +1,7 @@
+{
+  "name": "@proinspect/contractor-portal",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": "./app.config.mjs"
+}
