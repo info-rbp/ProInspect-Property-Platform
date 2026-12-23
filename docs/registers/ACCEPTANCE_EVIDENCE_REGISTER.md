@@ -67,6 +67,17 @@ Phase 1 closeout evidence recorded 2026-12-23 on branch `phase1/infrastructure-c
 | I2 | Digest promotion and existing-site cutover | Blocked | Requires protected approval, maintenance authorization, recovery rehearsal, capacity; no deployment |
 | J1 | Closeout report and 24-step deployment sequence | Statically validated | `phase1-closeout-results.md` present; `DEPLOYMENT_SEQUENCE.md` contains 24 numbered steps (Bash/commands authored, not executed) |
 
+## Cloudflare implementation evidence (2026-12-24)
+
+Recorded in [phase1-cloudflare-deployment-results.md](../implementation/phase1-cloudflare-deployment-results.md). Synthetic values only; no Cloudflare deployment, DNS change or GitHub protection change was executed.
+
+| Check | Result | Evidence status |
+| --- | --- | --- |
+| `npm test` (Node v24.14.1; pinned Node 22 not verified locally) | 41/41 passing | Executed locally |
+| `npm run build:apps`, `npm run build`, `npm run deploy:check` (synthetic variables) | Passing | Executed locally |
+| Cloudflare deployment | Not executed (authentication unavailable) | Blocked (OB-18) |
+| Remote Worker and hostname checks | Not executed | Blocked (OB-18) |
+
 ## Historical baseline evidence (from input/record, not re-executed here)
 
 - `verified-build.json`: historical image compilation/publication/local download/application installation/Helpdesk defaults/database migration/workers/HTTP API/site backup/infrastructure backup recorded passed in workflow run `51263508606`; Flow server marked `requires_review`; browser functional tests, backup restoration test and production readiness marked pending.

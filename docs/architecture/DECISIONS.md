@@ -21,12 +21,13 @@
 | ADR-017 | Single remote development environment; direct commits to main authorised; optional PRs | Approved 2026-12-22 |
 | ADR-018 | All test hostnames use test or test- prefix on proinspect.systems | Approved 2026-12-22 |
 | ADR-019 | Private R2 backup destination and D1 Time Travel; verify independent exports and restoration | Approved scope; implementation ongoing |
+| ADR-020 | Cloud-first Phase 1: Cloudflare Worker serves the API and eight disabled shells; Frappe runtime is an independent workstream that does not gate Cloudflare deployment | Adopted for the 2026-12-24 Phase 1 Cloudflare brief; technical choice only, not business-requirement approval |
 
 Do not treat a proposed or unresolved decision as approved. Update this register with rationale and acceptance evidence before implementing irreversible choices.
 
 ## Implementation notes (2026-12-23 candidate closeout)
 
-No ADR state was changed by the Phase 1 candidate work; local verification and blockers are in the [closeout report](../implementation/phase1-closeout-results.md).
+2026-12-24: ADR-020 added for the Cloudflare implementation; the Worker API and shell routing are candidate code with no identity provider, real authentication or business feature. No other ADR state was changed by the Phase 1 candidate work; local verification and blockers are in the [closeout report](../implementation/phase1-closeout-results.md).
 
 - **ADR-002 / frontend shells:** ADR-002 continues to define seven application areas. The candidate technical registry declares 8 disabled shells including Contractor Portal; business module mapping is not approved.
 - **ADR-003 / ADR-018:** The canonical domain discrepancy (`proinspect.system` vs `proinspect.systems`) remains unresolved. No live DNS or tunnel change was performed. Historical Cloudflare evidence lists 11 test hosts; the candidate registry adds `test-contractors.proinspect.systems` (12 hosts) without a verified live route.

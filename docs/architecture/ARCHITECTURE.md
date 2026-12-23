@@ -35,7 +35,10 @@ ERPNext owns ordinary accounting; Frappe CRM owns sales leads; Helpdesk owns ser
 ## Development environment
 One remote development environment on Cloudflare, using the dedicated D1 and private R2 resources. Historical Cloudflare evidence records 11 test-prefixed custom hostnames under `proinspect.systems`; the candidate registry declares 12 hosts (adding `test-contractors.proinspect.systems`), but no live routing change was made. The canonical domain discrepancy (`proinspect.system` versus `proinspect.systems`) remains unresolved and no domain decision is changed here. Local testing uses synthetic data and does not mutate remote records. Existing live applications and domains are outside scope. The supporting services use placeholder hostnames until their runtimes are installed. GitHub CI validates the foundation; Frappe candidate release channels and historical Cloudflare deployment are documented separately. No real customer or confidential data is allowed.
 
-## Candidate implementation references (2026-12-23)
+## Candidate implementation references (2026-12-23, updated 2026-12-24)
+
+- [Cloud-first architecture](CLOUD_FIRST_ARCHITECTURE.md) — Cloudflare Worker API, shell routing and the independent Frappe workstream (2026-12-24).
+- [Cloudflare deployment](../operations/CLOUDFLARE_DEPLOYMENT.md) and [local lite development](../operations/LOCAL_LITE_DEVELOPMENT.md) — `cf` CLI workflow; deployment blocked until Cloudflare authentication is supplied.
 - [Frontend shells](FRONTEND_SHELLS.md) — 8 disabled shells, registry, deterministic build, loopback preview.
 - [API and contracts](API_AND_CONTRACTS.md) — envelopes, API foundation/client, ProInspect Connect Frappe technical endpoints included in candidate build inputs.
 - [Storage and Cloudflare](STORAGE_AND_CLOUDFLARE.md) — private R2-compatible interface, D1 technical migration, ownership and historical Cloudflare evidence.
@@ -45,7 +48,7 @@ One remote development environment on Cloudflare, using the dedicated D1 and pri
 
 ## Evidence and limitations
 
-The implementation is a **candidate** (2026-12-23 closeout). Local static/unit checks and loopback preview tests passed; no deployment, real authentication, live storage/API wiring, runtime backup/restore or Cloudflare/DNS/tunnel cutover was executed. See [phase1-closeout-results.md](../implementation/phase1-closeout-results.md), [phase1-acceptance-report.md](../implementation/phase1-acceptance-report.md), [OPEN_BLOCKERS_REGISTER.md](../registers/OPEN_BLOCKERS_REGISTER.md) and [DEPLOYMENT_SEQUENCE.md](../operations/DEPLOYMENT_SEQUENCE.md).
+The implementation is a **candidate** (2026-12-23 closeout; Cloudflare Worker API and shell routing added 2026-12-24, see [phase1-cloudflare-deployment-results.md](../implementation/phase1-cloudflare-deployment-results.md)). Local static/unit checks and loopback preview tests passed; no deployment, real authentication, live storage/API wiring, runtime backup/restore or Cloudflare/DNS/tunnel cutover was executed. See [phase1-closeout-results.md](../implementation/phase1-closeout-results.md), [phase1-acceptance-report.md](../implementation/phase1-acceptance-report.md), [OPEN_BLOCKERS_REGISTER.md](../registers/OPEN_BLOCKERS_REGISTER.md) and [DEPLOYMENT_SEQUENCE.md](../operations/DEPLOYMENT_SEQUENCE.md).
 
 ## Reference documentation
 - https://developers.cloudflare.com/workers/

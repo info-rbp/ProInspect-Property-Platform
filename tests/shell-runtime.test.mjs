@@ -35,7 +35,9 @@ test("every shell state renders accessible landmarks and disabled notice", () =>
     assert.match(html, /href="#main-content"/);
     assert.match(html, /<main id="main-content"/);
     assert.match(html, /aria-label="Primary"/);
-    assert.match(html, /Local technical scaffold only/);
+    assert.match(html, /Technical shell only/);
+    assert.match(html, /Feature availability/);
+    assert.match(html, /Business features: /);
     assert.match(html, new RegExp(`Shell state: ${state}`));
     assert.equal(html.includes("<script>"), false);
   }

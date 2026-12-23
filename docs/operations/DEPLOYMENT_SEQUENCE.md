@@ -2,6 +2,8 @@
 
 Status: runbook only. Nothing in this document was executed against a live site, remote registry or Cloudflare account during the 2026-12-23 Phase 1 closeout. Current evidence and blockers are recorded in [phase1-closeout-results.md](../implementation/phase1-closeout-results.md) and the [32-check acceptance report](../implementation/phase1-acceptance-report.md).
 
+Scope: Frappe and runtime sequence only. The Cloudflare Worker deployment is independent and is documented in [CLOUDFLARE_DEPLOYMENT.md](CLOUDFLARE_DEPLOYMENT.md).
+
 Run every code block in **Bash** (`bash`), not the macOS default zsh:
 
 ```bash

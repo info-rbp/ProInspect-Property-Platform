@@ -8,7 +8,7 @@ Status as observed/recorded on 2026-12-23. This register does not authorise chan
 | --- | --- |
 | Repository | `info-rbp/ProInspect-Property-Platform` (public; visibility must not be changed by automation) |
 | Branch / base | `phase1/infrastructure-consolidation` on top of `main` at `26798cbeaf8e6b22652a1f628bd12663b42324fd` |
-| Work state | Uncommitted candidate changes; do not commit/push/merge without owner direction |
+| Work state | Phase 1 Cloudflare implementation committed to this branch and submitted as a PR to `main` (2026-12-24); merge only after CI passes. Cloudflare deployment blocked (OB-18). |
 | Historical verified image | `ghcr.io/info-rbp/proinspect-frappe@sha256:5e043088f96e9d177ed5323053222db2b4213b5d84dc306d87cadc818999774c` |
 | Historical build evidence | Source commit `b596cff7dc295b803d1ab4000aaed814d1344e05`; workflow run `51263508606`; `verified-build.json` unchanged |
 | Historical local tag | `proinspect/frappe:16-verified-baseline` (must be retained) |

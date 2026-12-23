@@ -54,7 +54,7 @@ test("local preview routes and explicit disabled application metadata", async (t
     const response = await fetch(base + "/apps/" + app.id);
     assert.equal(response.status, 200);
     const body = await response.text();
-    assert.match(body, /Local technical scaffold only/);
+    assert.match(body, /Technical shell only/);
     assert.match(body, /data-app-id="[a-z-]+"/);
     assert.match(body, /aria-label="Primary"/);
   }
@@ -67,7 +67,7 @@ test("all eight technical shells build with disabled metadata", async () => {
   assert.equal(outputs.length, 8);
   for (const output of outputs) {
     const html = await readFile(output.file, "utf8");
-    assert.match(html, /Local technical scaffold only/);
+    assert.match(html, /Technical shell only/);
     assert.match(html, /data-shell-state="(?:ready|unauthenticated)"/);
     const manifest = JSON.parse(await readFile(new URL("../dist/apps/" + output.id + "/manifest.json", import.meta.url), "utf8"));
     assert.equal(manifest.businessFeaturesEnabled, false);
