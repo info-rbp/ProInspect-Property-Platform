@@ -34,7 +34,9 @@ def run(*cmd, data=None, timeout=1800):
         output = result.stdout + result.stderr
         errors = re.findall(r'^([\w.]+(?:Error|Exception)):', output, re.M)
         frames = re.findall(r'^\s*File "[^"]+", line \d+, in \S+', output, re.M)
-        raise RuntimeError(f'{Path(cmd[0]).name} exited {result.returncode} {errors[-3:]} {frames[-4:]}')
+        # In-image checks report fixed labels through SystemExit('Failed: <label>'); only short label text is kept.
+        labels = re.findall(r'^Failed: ([\w .:/-]{1,80})$', output, re.M)
+        raise RuntimeError(f'{Path(cmd[0]).name} exited {result.returncode} {errors[-3:]} {frames[-4:]} {labels[-3:]}')
     return result.stdout.strip()
 
 
