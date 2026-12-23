@@ -174,7 +174,9 @@ class DocTypeAndStructureTests(unittest.TestCase):
             self.assertTrue(any(permission["read"] for permission in doc["permissions"]))
             self.assertFalse(any("password" in field or "secret" in field for field in field_names))
             # Controllers are syntax-valid Python.
-            ast.parse((folder / name / f"{name}.py").read_text())
+            tree = ast.parse((folder / name / f"{name}.py").read_text())
+            # Frappe imports the controller class named after the DocType without spaces.
+            self.assertIn(doc["name"].replace(" ", ""), {node.name for node in tree.body if isinstance(node, ast.ClassDef)})
         audit = json.loads((folder / "pi_audit_event" / "pi_audit_event.json").read_text())
         self.assertFalse(any(p["write"] or p["delete"] for p in audit["permissions"]))
         webhook = json.loads((folder / "pi_webhook_event" / "pi_webhook_event.json").read_text())
