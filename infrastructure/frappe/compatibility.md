@@ -113,3 +113,17 @@ Validation:
 
 Local installation and permanent image deployment
 must be verified before closing this compatibility issue.
+
+## Phase 1 candidate on 2026-12-23
+
+| Constraint | Mitigation and acceptance evidence required |
+| --- | --- |
+| Missing ps in the final Debian image | Install procps before returning to frappe. Require ps and Flow versions in build and runtime probes. |
+| Stale daemon PID across PID namespaces | The upstream serve command calls _stop before _prepare. Take an inherited exclusive flock in the dedicated volume, check ownership and type, refuse an answering listener, then unlink only stale managed files. Never signal a foreign PID. Unknown state requires manual investigation. |
+| Socket isolated in the backend layer | Share flow-runtime between Flow, backend, scheduler and both queue services. Use the same image user (observed UID 1000, GID 0), directory mode 0700 and upstream restrictive socket. Keep sessions and extensions in sites. |
+| Duplicate lifecycle ownership | Configurator persists supervisor mode before site hooks. Docker runs one foreground bench flow-server serve with restart unless-stopped. No host PID, privileged container, public port or self-managed fallback. Health failures alone do not restart a hung process. |
+| Callback and Redis | Internal backend:8000 with X-Frappe-Site-Name supplied by the tenant template. Queue Redis carries harness events. Disposable tests check auth rejection, authenticated validation and a synthetic event. |
+| Helpdesk and Telephony | Install Telephony before Helpdesk. Apply both patches twice. Check standard Select options, missing and duplicate metadata, defaults and compiled email module. Retain both patches until a replacement passes acceptance. |
+| MariaDB | Keep utf8mb4, utf8mb4_unicode_ci, skip-character-set-client-handshake and innodb-snapshot-isolation=OFF in the shared definition reused by CI. |
+
+These mitigations await ARM64 acceptance. Historical verification remains in verified-build.json.

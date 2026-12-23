@@ -1,5 +1,7 @@
 # Development recovery
 
+> **Status note (2026-12-23):** Historical recovery evidence only. No live backup, D1 export, restore, R2 copy or Worker rollback was executed during the Phase 1 closeout. Current local backup/restore tooling and blockers are in [BACKUP_AND_RECOVERY.md](../../docs/operations/BACKUP_AND_RECOVERY.md) and [OPEN_BLOCKERS_REGISTER.md](../../docs/registers/OPEN_BLOCKERS_REGISTER.md).
+
 ## Provisioned
 - D1 Time Travel bookmark retrieval verified and SQL export completed on 2026-12-22. Workers Free provides seven days of Time Travel, subject to current plan limits. See https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/d1/platform/limits/.
 - A dedicated Standard R2 backup destination was created; its managed public domain is disabled and it has no custom domains. It is not a binding of the public-facing Worker. The signed SQL export download could not be copied through the available Cloudflare API connection; an independent stored copy has not yet been verified.

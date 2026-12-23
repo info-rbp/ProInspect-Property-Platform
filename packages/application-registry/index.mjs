@@ -29,6 +29,13 @@ export const applications = Object.freeze([
     "enabled": false
   },
   {
+    "id": "contractor-portal",
+    "name": "Contractor Portal",
+    "hostname": "test-contractors.proinspect.systems",
+    "access": "authenticated",
+    "enabled": false
+  },
+  {
     "id": "leasing-platform",
     "name": "Leasing Platform",
     "hostname": "test-leasing.proinspect.systems",

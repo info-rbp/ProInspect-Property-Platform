@@ -1,19 +1,31 @@
 {
-  "status": "candidate baseline, not verified digest lock",
+  "status": "candidate baseline; supporting image digests resolved 2026-12-23; runtime verification pending",
   "frappe": {
     "candidate": "v16",
-    "mariadb": "mariadb:11.8",
-    "redis": "redis:8.6-alpine",
-    "compatibilityGate": "Phase 1.4 before installing site or storing records"
+    "mariadb": "mariadb@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8",
+    "redis": "redis@sha256:5624857f9a20b7d187dcf8d14b2aa7a5e4bf853ffb8658ceb83b6dfa74d6ab22",
+    "compatibilityGate": "Candidate image acceptance on ARM64 before installing or migrating a site"
   },
-  "postgres": "postgres:17",
-  "mailpit": "axllent/mailpit:latest",
-  "cloudflared": "cloudflare/cloudflared:latest",
-  "pinning": "scripts/pull-images.sh records actual platform-resolved digests in private .local/image-digests.tsv. Review and pin verified digests before persistent application installation.",
+  "postgres": "postgres@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57",
+  "mailpit": "axllent/mailpit@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721",
+  "cloudflared": "cloudflare/cloudflared@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4",
+  "keycloak": {
+    "version": "26.8.4",
+    "image": "quay.io/keycloak/keycloak:26.8.4@sha256:2fb894a2f22d48cecaf538fa7c552e6cbd8958dbd4f39f5c2718fbdf37778b17",
+    "runtimeStatus": "Configuration authored; not started or runtime-tested"
+  },
+  "documenso": {
+    "version": "v2.23.1",
+    "image": "ghcr.io/documenso/documenso:v2.23.1@sha256:0a3221a7075fd88f029bfb132c1bf863f70cc8b2c2302535b983b6b47eca52c2",
+    "runtimeStatus": "Configuration authored; not started or runtime-tested"
+  },
+  "pinning": "Only immutable image references are accepted by runtime validation. Record local resolution evidence in private .local/image-digests.tsv; never overwrite historical verified-build.json evidence.",
   "references": [
     "https://docs.frappe.io/framework/user/en/installation",
     "https://github.com/frappe/frappe_docker",
     "https://www.keycloak.org/server/db",
-    "https://docs.documenso.com/docs/self-hosting/configuration/database"
+    "https://docs.documenso.com/docs/self-hosting/configuration/database",
+    "https://quay.io/repository/keycloak/keycloak",
+    "https://github.com/documenso/documenso/releases/tag/v2.23.1"
   ]
 }

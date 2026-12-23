@@ -18,9 +18,19 @@
 | ADR-014 | Node 22, locked Cloudflare CLI/Vite tooling and automated CI | Bootstrap implementation; not final runtime selection |
 | ADR-015 | Stripe and Google Workspace interfaces | Planned; confirm scope and credentials later |
 | ADR-016 | Australian privacy, data residency and trust accounting requirements | Validation required |
-
 | ADR-017 | Single remote development environment; direct commits to main authorised; optional PRs | Approved 2026-12-22 |
 | ADR-018 | All test hostnames use test or test- prefix on proinspect.systems | Approved 2026-12-22 |
 | ADR-019 | Private R2 backup destination and D1 Time Travel; verify independent exports and restoration | Approved scope; implementation ongoing |
 
 Do not treat a proposed or unresolved decision as approved. Update this register with rationale and acceptance evidence before implementing irreversible choices.
+
+## Implementation notes (2026-12-23 candidate closeout)
+
+No ADR state was changed by the Phase 1 candidate work; local verification and blockers are in the [closeout report](../implementation/phase1-closeout-results.md).
+
+- **ADR-002 / frontend shells:** ADR-002 continues to define seven application areas. The candidate technical registry declares 8 disabled shells including Contractor Portal; business module mapping is not approved.
+- **ADR-003 / ADR-018:** The canonical domain discrepancy (`proinspect.system` vs `proinspect.systems`) remains unresolved. No live DNS or tunnel change was performed. Historical Cloudflare evidence lists 11 test hosts; the candidate registry adds `test-contractors.proinspect.systems` (12 hosts) without a verified live route.
+- **ADR-008:** Historical D1/R2 provisioning/bindings remain external evidence. The candidate private storage interface and D1 technical migration were tested locally only; no remote D1/R2 mutation occurred.
+- **ADR-009:** The owner selected the local computer for the development runtime (existing environment preserved). General production hosting/provider selection remains unresolved; no external VPS or paid hosting was purchased.
+- **ADR-010 / ADR-011 / ADR-012 / ADR-013 / ADR-015 / ADR-016:** Remain proposed, unresolved or pending validation. In particular, dependency-free static ESM shell scaffolding is **not** approval of React/Vite/TypeScript (ADR-011), no business entities/ownership (ADR-012) or integrations (ADR-015) were implemented, and Documenso/licensing/legal/privacy requirements remain unvalidated.
+- **ADR-019:** Backup manifest/tamper tooling and isolated restore-drill script were unit/statically tested; live backup, independent encrypted copy, D1 export and restore verification remain blocked.

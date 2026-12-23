@@ -1,0 +1,85 @@
+{
+  "actions": [],
+  "allow_rename": 0,
+  "creation": "2026-12-23 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "key_hash",
+    "request_fingerprint",
+    "status",
+    "response_status",
+    "response_body",
+    "expires_at"
+  ],
+  "fields": [
+    {
+      "fieldname": "key_hash",
+      "fieldtype": "Data",
+      "label": "Key Hash",
+      "reqd": 1,
+      "unique": 1,
+      "length": 64
+    },
+    {
+      "fieldname": "request_fingerprint",
+      "fieldtype": "Data",
+      "label": "Request Fingerprint",
+      "reqd": 1,
+      "length": 64
+    },
+    {
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "label": "Status",
+      "options": "in_progress\ncompleted\nfailed",
+      "default": "in_progress",
+      "reqd": 1
+    },
+    {
+      "fieldname": "response_status",
+      "fieldtype": "Int",
+      "label": "Response Status"
+    },
+    {
+      "fieldname": "response_body",
+      "fieldtype": "Long Text",
+      "label": "Response Body (JSON envelope)"
+    },
+    {
+      "fieldname": "expires_at",
+      "fieldtype": "Datetime",
+      "label": "Expires At",
+      "reqd": 1
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "links": [],
+  "modified": "2026-12-23 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "ProInspect Core",
+  "name": "PI Idempotency Record",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 0,
+      "export": 1,
+      "print": 0,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 0,
+      "write": 1
+    }
+  ],
+  "row_format": "Dynamic",
+  "sort_field": "creation",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 0,
+  "autoname": "field:key_hash",
+  "title_field": "key_hash"
+}

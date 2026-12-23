@@ -73,6 +73,88 @@ services:
       interval: 15s
       timeout: 5s
       retries: 10
+  keycloak:
+    image: ${KEYCLOAK_IMAGE:?Set pinned KEYCLOAK_IMAGE in .env}
+    profiles: ["identity"]
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command:
+      - start
+      - --import-realm
+      - --http-enabled=true
+      - --hostname-strict=false
+      - --proxy-headers=xforwarded
+      - --health-enabled=true
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/proinspect_keycloak
+      KC_DB_USERNAME: proinspect_keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Run scripts/init.sh}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Run scripts/init.sh}
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "false"
+    volumes:
+      - ./keycloak/realm-proinspect.json:/opt/keycloak/data/import/realm-proinspect.json:ro
+    networks: [identity, frappe]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+    mem_limit: 1g
+  documenso:
+    image: ${DOCUMENSO_IMAGE:?Set pinned DOCUMENSO_IMAGE in .env}
+    profiles: ["signing"]
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    environment:
+      PORT: "3000"
+      NEXTAUTH_SECRET: ${DOCUMENSO_NEXTAUTH_SECRET:?Run scripts/init.sh}
+      NEXT_PRIVATE_ENCRYPTION_KEY: ${DOCUMENSO_ENCRYPTION_KEY:?Run scripts/init.sh}
+      NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY: ${DOCUMENSO_ENCRYPTION_SECONDARY_KEY:?Run scripts/init.sh}
+      NEXT_PUBLIC_WEBAPP_URL: https://test-sign.proinspect.systems
+      NEXT_PRIVATE_INTERNAL_WEBAPP_URL: http://127.0.0.1:3000
+      NEXT_PRIVATE_DATABASE_URL: postgresql://proinspect_documenso:${DOCUMENSO_DB_PASSWORD:?Run scripts/init.sh}@postgres:5432/proinspect_documenso?schema=public
+      NEXT_PRIVATE_DIRECT_DATABASE_URL: postgresql://proinspect_documenso:${DOCUMENSO_DB_PASSWORD:?Run scripts/init.sh}@postgres:5432/proinspect_documenso?schema=public
+      NEXT_PUBLIC_UPLOAD_TRANSPORT: database
+      NEXT_PRIVATE_SIGNING_TRANSPORT: local
+      NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH: /opt/documenso/keys/cert.p12
+      NEXT_PRIVATE_SIGNING_PASSPHRASE: ${DOCUMENSO_SIGNING_PASSPHRASE:?Run scripts/init.sh}
+      NEXT_PRIVATE_SMTP_TRANSPORT: smtp-auth
+      NEXT_PRIVATE_SMTP_HOST: mailpit
+      NEXT_PRIVATE_SMTP_PORT: "1025"
+      NEXT_PRIVATE_SMTP_USERNAME: ${DOCUMENSO_SMTP_USERNAME:-documenso}
+      NEXT_PRIVATE_SMTP_PASSWORD: ${DOCUMENSO_SMTP_PASSWORD:?Run scripts/init.sh}
+      NEXT_PRIVATE_SMTP_SECURE: "false"
+      NEXT_PRIVATE_SMTP_UNSAFE_IGNORE_TLS: "true"
+      NEXT_PRIVATE_SMTP_FROM_NAME: ProInspect Development Signatures
+      NEXT_PRIVATE_SMTP_FROM_ADDRESS: signatures@test.proinspect.systems
+      NEXT_PRIVATE_JOBS_PROVIDER: local
+      NEXT_PUBLIC_DISABLE_SIGNUP: "true"
+      NEXT_PUBLIC_DISABLE_GOOGLE_SIGNIN: "true"
+      NEXT_PUBLIC_DISABLE_MICROSOFT_SIGNIN: "true"
+      NEXT_PUBLIC_DISABLE_OIDC_SIGNIN: "true"
+    volumes:
+      - ./.local/documenso-keys:/opt/documenso/keys:ro
+    networks: [signing, frappe]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 8s
+      retries: 20
+      start_period: 60s
+    mem_limit: 1g
 networks:
   frappe:
     name: proinspect-runtime-frappe
