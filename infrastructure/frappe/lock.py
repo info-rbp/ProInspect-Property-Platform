@@ -16,7 +16,6 @@ import sys
 import tomllib
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[1]
 LOCK_FILE = HERE / 'sources.lock.json'
 APP_NAME = re.compile(r'[a-z][a-z0-9_]*')
 VERSION = re.compile(r'[0-9A-Za-z][0-9A-Za-z.+-]*')
@@ -208,7 +207,7 @@ def check(mode):
                 require('FROM ' + image + ' AS' in recipe, tag)
         validate_manifest(lock, (HERE / 'apps.json').read_text(), (HERE / 'python.lock').read_text())
         for app in locals_:
-            validate_local_source(REPO / app['path'], app)
+            validate_local_source(HERE.parents[1] / app['path'], app)
             print('Local application:', app['name'], app['version'])
         for app in apps:
             print(app['name'], app['sha'])
