@@ -8,7 +8,7 @@ Status as observed/recorded on 2026-12-23. This register does not authorise chan
 | --- | --- |
 | Repository | `info-rbp/ProInspect-Property-Platform` (public; visibility must not be changed by automation) |
 | Branch / base | `phase1/infrastructure-consolidation` on top of `main` at `26798cbeaf8e6b22652a1f628bd12663b42324fd` |
-| Work state | Phase 1 Cloudflare implementation committed to this branch and submitted as a PR to `main` (2026-12-24); merge only after CI passes. Cloudflare deployment blocked (OB-18). |
+| Work state | Phase 1 Cloudflare implementation committed to this branch and submitted as a PR to `main` (2026-12-24); merge only after CI passes. Cloudflare Worker live on development (2026-12-23); see [results](../implementation/phase1-cloudflare-deployment-results.md). |
 | Historical verified image | `ghcr.io/info-rbp/proinspect-frappe@sha256:5e043088f96e9d177ed5323053222db2b4213b5d84dc306d87cadc818999774c` |
 | Historical build evidence | Source commit `b596cff7dc295b803d1ab4000aaed814d1344e05`; workflow run `51263508606`; `verified-build.json` unchanged |
 | Historical local tag | `proinspect/frappe:16-verified-baseline` (must be retained) |
@@ -36,15 +36,15 @@ The following was recorded in repository documentation before this closeout and 
 
 | Resource | Recorded state |
 | --- | --- |
-| Cloudflare Worker | `proinspect-property-platform`, single development environment, GitHub `main` deploy workflow |
-| D1 | Dedicated remote database bound as `DB`; read-only SQL query previously succeeded; 10 Free database slots fully allocated; no business schema applied |
+| Cloudflare Worker | `proinspect-property-platform`, single development environment, manual deploy (no GitHub deploy workflow) |
+| D1 | Dedicated remote database bound as `DB`; technical migration `0001_platform_foundation` applied 2026-12-23 (no business schema); 10 of 10 Free database slots in use |
 | R2 documents | Private Standard bucket bound as `DOCUMENTS`; initial empty/private verification recorded |
 | R2 backups | Separate private Standard bucket, not bound to the Worker |
-| Cloudflare domains | Prior documentation records 11 custom domains: `test`, `test-admin`, `test-clients`, `test-tenants`, `test-leasing`, `test-bookings`, `test-onboarding`, `test-api`, `test-auth`, `test-frappe`, `test-sign` under `proinspect.systems` |
+| Cloudflare domains | Twelve custom domains enabled and verified 2026-12-23, including `test-contractors`. Prior record listed 11: `test`, `test-admin`, `test-clients`, `test-tenants`, `test-leasing`, `test-bookings`, `test-onboarding`, `test-api`, `test-auth`, `test-frappe`, `test-sign` under `proinspect.systems` |
 | Candidate registry | Declares 12 unique hosts: the 11 above plus `test-contractors.proinspect.systems`; this 12th host is not recorded as configured in Cloudflare |
 | Canonical domain | Discrepancy between `proinspect.system` and `proinspect.systems` unresolved; do not treat either as final beyond existing recorded test configuration |
 | Tunnel | Dedicated remote-managed tunnel recorded with three ingress rules; token not configured locally here; tunnel not connected or modified in closeout |
-| Cloudflare deployment | Existing Worker deploy correction/HTTPS verification remained outstanding from earlier evidence; no deploy performed |
+| Cloudflare deployment | Worker `e841f061` live at 100% with `main` code (`b1cc833`, unchanged through `fa79b76`); health, shell, API and security header checks passed 2026-12-23 |
 
 ## Local development host (read-only measurements, 2026-12-23)
 

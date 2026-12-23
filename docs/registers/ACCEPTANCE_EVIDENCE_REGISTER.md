@@ -56,7 +56,7 @@ Phase 1 closeout evidence recorded 2026-12-23 on branch `phase1/infrastructure-c
 | F2 | Local preview HTTP runtime routes | Runtime-tested | `foundation.test.mjs` started loopback preview server and checked health, applications, 8 shell routes, 404/405 |
 | F3 | Browser rendering, real auth, business UI | Blocked | Shells disabled/empty; no browser E2E; ADR-011 proposed; no business requirements |
 | G1 | Private R2-compatible object storage interface | Statically validated | `storage.test.mjs` passed key traversal, checksum/size/no-overwrite/delete confirmation/no public URL or credential surface |
-| G2 | D1 technical migration | Statically validated | SQL applied cleanly to in-memory SQLite; platform tables/feature flags only; remote D1 untouched |
+| G2 | D1 technical migration | Verified 2026-12-23 | Statically validated and applied to the development D1 after a schema checkpoint (no application data existed); tables, indexes and migration record verified; new tables empty |
 | G3 | Existing Cloudflare D1/R2 bindings | Externally validated | Historical repository evidence 2026-12-22 records provisioned/bound resources; not re-verified or mutated here |
 | G4 | Live Cloudflare/DNS/tunnel/independent backup cutover | Blocked | Prohibited/unavailable: canonical domain, provider selection, tunnel token, live DNS/tunnel mutation, independent backup verification |
 | H1 | Secret hygiene, redaction, diff hygiene | Statically validated | Targeted marker scan clean; `git diff --check` passed; contract/redaction tests passed |
@@ -75,8 +75,8 @@ Recorded in [phase1-cloudflare-deployment-results.md](../implementation/phase1-c
 | --- | --- | --- |
 | `npm test` (Node v24.14.1; pinned Node 22 not verified locally) | 41/41 passing | Executed locally |
 | `npm run build:apps`, `npm run build`, `npm run deploy:check` (synthetic variables) | Passing | Executed locally |
-| Cloudflare deployment | Not executed (authentication unavailable) | Blocked (OB-18) |
-| Remote Worker and hostname checks | Not executed | Blocked (OB-18) |
+| Cloudflare deployment | Worker `e841f061` live via authenticated Plugin, 2026-12-23 | Passed (CLI path open under OB-18) |
+| Remote Worker and hostname checks | Health/shell 200 on 12 hosts; API session 401, CORS, 404/405 and security headers verified | Passed |
 
 ## Historical baseline evidence (from input/record, not re-executed here)
 

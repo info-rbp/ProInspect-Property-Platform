@@ -1,48 +1,45 @@
 # Phase 1 Cloudflare deployment results
 
-Status: **Cloudflare deployment not executed.** The repository work is merged and the Frappe candidate build is green. The Cloudflare Worker has not been deployed because the `cf` CLI is not authenticated (OB-18). No live hostname has been verified.
+Status: **Cloudflare Worker deployed and verified on the development environment; D1 technical migration applied. GitHub protections (OB-19), promotion (OB-20) and the Git-build check (OB-21) remain open.** Frappe promotion to `16-dev` was not executed.
 
-Evidence date: 2026-12-23 (local time +08:00). Repository `main` at `efa21af`.
+Evidence date: 2026-12-23 (UTC). Repository `main` at `fa79b76`. No secrets, token values or customer data are recorded here.
 
 ## Completed and verified
 
 | Item | Evidence |
 | --- | --- |
-| Worker API and eight disabled app shells | PR #2 merged (`0215813`). `npm test` 41/41 pass. |
-| Foundation CI | `foundation` and `worker-build` checks pass on PR #8. |
-| Frappe in-image fixes | PRs #3 to #8 merged (`99f8079`, `e7afe0f`, `61f87cd`, `57d870e`, `999fb65`, `efa21af`). |
-| Frappe candidate build on `main` | Run `51368081182` (push, `efa21af`): success. Steps passed: ARM64 build, architecture check, Frappe application verification (`phase1.py verify-image`), disposable site acceptance and restore, and immutable commit publication. |
-| Published candidate image | `sha-efa21af42bc046364bca6107866f27cbb35bf2e0`, digest `sha256:2e9511aaefcba882118590bb29039d0427a679402805c97452e9f3e8ab6527f`. |
-| Promotion to `16-dev` | Not run. Protected environment jobs were skipped; promotion is not authorised. |
+| Worker API and eight disabled app shells | PRs #2 to #9 merged. `npm test` 41/41 pass. Worker source unchanged since `b1cc833`, so the deployed code matches `main`. |
+| Cloudflare authentication (Plugin) | Authenticated as the operator account; account `8ca23ac6d2cc906d4dd13b8da5ea2b25`. |
+| Worker | `proinspect-property-platform` live at version `e841f061` (deployed 2026-12-23T16:11:08Z, 100% traffic). |
+| Bindings | D1 `DB` to `proinspect-property-platform-db`; R2 `DOCUMENTS` to `proinspect-property-platform-private`. |
+| Hostnames | Twelve custom domains enabled. Eight portal hosts return the HTML shell (200). `/api/v1/health` returns 200 on all twelve hosts. |
+| API behaviour (`test-api`) | Health, features and integrations return 200. `/api/v1/session` returns 401 without a token and with an invalid bearer. Unknown route returns 404. `POST` to health returns 405. CORS allows only the app origin; a foreign origin receives no `Access-Control-Allow-Origin`. Security headers present. |
+| D1 pre-migration checkpoint | The database held only the Cloudflare-managed `_cf_KV` table (auth-protected, not readable). No application tables or rows existed, so there was no application data to overwrite. |
+| D1 migration `0001_platform_foundation` | Applied (9 statements, creation-only, `IF NOT EXISTS`). Verified tables: `schema_migrations`, `platform_object_references`, `audit_events`, `idempotency_records`, `feature_flags`; indexes present; `schema_migrations` records `0001_platform_foundation`; all new tables hold 0 rows; feature flags table is empty and the code defaults flags to off. The DDL applied matches `database/migrations/0001_platform_foundation.sql`. |
+| R2 `DOCUMENTS` synthetic test | Bucket was empty. A synthetic 30-byte object (`synthetic/phase1-verification.txt`) was written, listed, read and deleted; the bucket is empty again. No document data was written. |
+| Free allocations | Workers: 29 scripts (Free limit 100). D1: 10 of 10 databases in use, so no new database can be created on Free; none was created. R2: 27 buckets in use, with no new bucket created. No paid plan or add-on was activated. |
+| Git integration (OB-21 check) | No Workers Builds configuration or trigger exists (API code 12040). Version-upload trigger only. Deployments are manual; no Git-driven auto-deploy on `main`. |
+| Frappe candidate | Run `51368081182` (`efa21af`) succeeded. Published `sha-efa21af42bc046364bca6107866f27cbb35bf2e0`, digest `sha256:2e9511aaefcba882118590bb29039d0427a679402805c97452e9f3e8ab6527f`. Promotion to `16-dev` skipped (protected environments absent). |
 
-The candidate build failed earlier on `999fb65` (run `51361288086`) at the records probe, because `HD Article Category` is hash-named. PR #8 looks the default category up by `category_name`. The SLA, priority and status checks match helpdesk v16.3.0 naming.
+## Not completed or not verified
 
-## Not executed
+- **Formal D1 export backup.** The D1 export endpoint returned "Not currently exporting anything" and no download URL. The pre-migration checkpoint above is a schema and row-count check, not an exported backup. OB-10 (independent backup) remains open.
+- **`cf` CLI authentication.** `cf auth whoami` still reports `authenticated: false`. The deployment was performed through the authenticated Cloudflare Plugin. The `npm run deploy` runbook path with the CLI is unverified (OB-18).
+- **Temporary-account deployment.** Not used and not permitted.
+- **Workers Paid, Containers, paid services.** Not activated.
 
-- **Cloudflare deployment.** `cf auth whoami` reports `authenticated: false`. The deployment command is `cf deploy --prebuilt --no-provision`, which requires authentication (see `docs/operations/CLOUDFLARE_DEPLOYMENT.md`).
-- **Post-deploy verification.** The health, features and security header checks in the runbook have not been run against `test-api.proinspect.systems` or `test.proinspect.systems`.
-- **Temporary-account deployment.** Not used. The `cf` CLI suggested `cf deploy --temporary-account`; this conflicts with the no-provisioning rule and was not run.
+## Open items
 
-## Open blockers
-
-| ID | Blocker | Needed to unblock |
+| ID | Status | Needed to close |
 | --- | --- | --- |
-| OB-18 | `cf` not authenticated. Two device-code attempts timed out. | Owner completes Cloudflare login in a browser, or supplies a scoped `CLOUDFLARE_API_TOKEN` through the protected environment. |
-| OB-19 | `main` has no branch protection or rulesets. `frappe-accepted` and `frappe-approved` environments are absent. | Owner configures protection and environments. |
-| OB-20 | Merges to `main` trigger the Frappe candidate job. Promotion is not authorised. | Owner approval before any promotion to `16-dev`. |
-| OB-21 | Unverified whether a Cloudflare Git build connected to `main` would auto-deploy the Worker. | Confirm the Cloudflare build configuration after authentication. |
-
-## Local environment caveats
-
-- Local Node is v24.14.1. The pinned engine is `>=22.19.0 <23`. Checks pass locally, but the pin is the reference.
-- The local Docker daemon is not running, so no image was built locally. All Frappe image evidence is from CI.
-- The host has 8 GiB RAM.
+| OB-18 | Open (CLI path) | Authenticate the `cf` CLI with a least-privilege credential, or accept the Plugin path as the deployment method and update the runbook. |
+| OB-19 | Open (owner action) | `main` has no branch protection or rulesets, and the `frappe-accepted` / `frappe-approved` environments are absent. The owner must configure these; no protection was changed by automation. |
+| OB-20 | Open | Owner approval before any promotion of the Frappe candidate to `16-dev`. Merges to `main` still trigger the candidate job (publishes only `sha-<commit>`). |
+| OB-21 | Checked: no auto-deploy | Git build integration is absent and deployments are manual. Keep this under review if a Workers Builds connection is added later. |
+| OB-10 | Open | Obtain a D1 export backup (export token or dashboard export) before any further schema change. |
 
 ## Next steps
 
-1. Owner completes Cloudflare authentication (OB-18).
-2. Verify with `cf auth whoami`, then run `npm run deploy:check` and `npm run deploy` (`--no-provision`).
-3. Run the post-deploy checks in `docs/operations/CLOUDFLARE_DEPLOYMENT.md` and record the output here.
-4. Resolve OB-19 to OB-21 before any promotion.
-
-No secrets, resource identifiers or customer data are recorded in this document.
+1. Owner: configure GitHub protection and the Frappe environments (OB-19), or confirm they remain out of scope.
+2. Owner: decide the CLI authentication path (OB-18).
+3. Owner: approve or defer promotion of the candidate (OB-20).
