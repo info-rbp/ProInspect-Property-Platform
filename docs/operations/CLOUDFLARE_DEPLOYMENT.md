@@ -38,7 +38,7 @@ PROINSPECT_D1_DATABASE_ID=<id> PROINSPECT_D1_DATABASE_NAME=<name> PROINSPECT_R2_
 ## Deploy
 
 ```sh
-npm run deploy   # cf deploy --prebuilt --no-provision
+npm run deploy   # cf deploy --prebuilt --no-provision (manual fallback; normal path is the worker-deploy.yml workflow on main)
 ```
 
 `--no-provision` prevents the tool from creating resources. The Worker is uploaded only if the bindings already exist.
@@ -63,7 +63,7 @@ Cloudflare keeps previous Worker versions. Roll back via the dashboard, or with 
 
 ## Automated builds
 
-`infrastructure/cloudflare/DEPLOYMENT.md` records Git-connected automatic builds. Before enabling them, confirm the build command (`npm test && npm run build && npm run deploy:check`) and that `PROINSPECT_*` variables are set in the Cloudflare build environment. No Cloudflare build setting was verified during Phase 1.
+Automated deployment is `.github/workflows/worker-deploy.yml`: it runs on `main` in the protected `cloudflare-development` environment, with a concurrency guard, the test/build/deploy:check steps, `--no-provision`, and live health, features and header checks. The environment secret `CLOUDFLARE_API_TOKEN` must be set by the owner before the first run (scoped: Workers Scripts edit; D1 edit on `proinspect-property-platform-db`; R2 read on `proinspect-property-platform-private`). `infrastructure/cloudflare/DEPLOYMENT.md` records earlier Git-connected builds; do not enable Cloudflare Workers Builds alongside this workflow.
 
 ## Blocked until an operator supplies access
 

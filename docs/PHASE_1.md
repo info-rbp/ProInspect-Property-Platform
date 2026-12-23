@@ -20,6 +20,7 @@ Status as of the 2026-12-23 candidate closeout. This page is a concise stage ind
 
 ## Current evidence and operator documents
 
+- [phase1-final-acceptance.md](implementation/phase1-final-acceptance.md) — final operational close-out (2026-12-23/24): accepted scope, D1 backup, deployment workflow (blocked on secret), gated admin status, deferred promotion.
 - [phase1-closeout-results.md](implementation/phase1-closeout-results.md) — honest closeout, executed local commands, classification and blockers.
 - [phase1-acceptance-report.md](implementation/phase1-acceptance-report.md) — generated 32-check matrix.
 - [DEPLOYMENT_SEQUENCE.md](operations/DEPLOYMENT_SEQUENCE.md) — 24-step macOS-compatible Bash runbook (not executed).

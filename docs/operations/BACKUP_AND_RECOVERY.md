@@ -6,7 +6,7 @@ Status: local backup manifest tooling is implemented and statically/unit tested;
 
 | Store | Owner | Backup method | Notes |
 | --- | --- | --- | --- |
-| Cloudflare D1 (`DB`) | ProInspect Core platform metadata | D1 Time Travel plus explicit SQL export | Dedicated development database; no business schema applied yet; scripts/backups/export-d1.py exists, remote execution not run |
+| Cloudflare D1 (`DB`) | ProInspect Core platform metadata | D1 Time Travel plus explicit SQL export | Dedicated development database; migration `0001_platform_foundation` applied. SQL export completed 2026-12-23 and copied to R2 `proinspect-property-platform-backups`; local SQLite restore verified. Live restore not executed. Restic and document-copy remain unconfigured |
 | Cloudflare R2 documents bucket | Owning application recorded in object metadata | Private object copy via scoped read-only credentials | Metadata-only references live in D1 `platform_object_references`; no public URLs; backup bucket is separate and not bound to the Worker |
 | MariaDB (runtime project `proinspect-runtime`) | Frappe site database | Logical `mariadb-dump` to `mariadb.sql.gz` | Plaintext local snapshot; single-transaction dump; application-consistent quiescence required once business use begins |
 | PostgreSQL (runtime project `proinspect-runtime`) | Keycloak database `proinspect_keycloak`; Documenso database `proinspect_documenso` | `pg_dumpall --globals-only` plus separate `pg_dump -Fc` dumps per database | Each application owns only its database; roles are isolated with PUBLIC connect revoked |
