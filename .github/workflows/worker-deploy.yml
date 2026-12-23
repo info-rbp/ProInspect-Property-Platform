@@ -1,0 +1,85 @@
+name: Deploy Development Worker
+
+# Single automated deployment mechanism for the development Worker
+# proinspect-property-platform (GitHub Actions only; Workers Builds must stay disabled).
+# - Runs on main pushes that change deployable inputs, or manually.
+# - Deploys only through the protected `cloudflare-development` environment
+#   (branch policy: main). The scoped CLOUDFLARE_API_TOKEN environment secret is
+#   required; the job fails explicitly when it is absent.
+# - Uses --no-provision: never creates D1 databases, R2 buckets or Workers.
+# - Manual `cf deploy` via `npm run deploy` remains available as the fallback path.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/worker-deploy.yml"
+      - "core/**"
+      - "apps/**"
+      - "packages/**"
+      - "database/**"
+      - "scripts/build-apps.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".node-version"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-deploy-development
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: cloudflare-development
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      PROINSPECT_D1_DATABASE_ID: ${{ vars.PROINSPECT_D1_DATABASE_ID }}
+      PROINSPECT_D1_DATABASE_NAME: ${{ vars.PROINSPECT_D1_DATABASE_NAME }}
+      PROINSPECT_R2_BUCKET_NAME: ${{ vars.PROINSPECT_R2_BUCKET_NAME }}
+      CI: "true"
+    steps:
+      - name: Require deployment credentials and resource settings
+        run: |
+          missing=0
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID PROINSPECT_D1_DATABASE_ID PROINSPECT_D1_DATABASE_NAME PROINSPECT_R2_BUCKET_NAME; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing ${name} in environment cloudflare-development"
+              missing=1
+            fi
+          done
+          exit $missing
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Test
+        run: npm test
+      - name: Build Worker and apps
+        run: |
+          npm run build:apps
+          npm run build
+      - name: Dry-run deploy checks
+        run: npm run deploy:check
+      - name: Deploy Worker (no provisioning)
+        run: npm run deploy
+      - name: Verify live health
+        run: |
+          set -euo pipefail
+          base=https://test-api.proinspect.systems/api/v1
+          health=$(curl -sSf --retry 3 --retry-delay 5 "$base/health")
+          node -e 'const d=JSON.parse(process.argv[1]).data; if(d.status!=="ok"||d.service!=="proinspect-core-api"){process.exit(1)}' "$health"
+          features=$(curl -sSf --retry 3 --retry-delay 5 "$base/features")
+          node -e 'const d=JSON.parse(process.argv[1]).data; for (const k of ["businessFeatures","documentStorage","integrationWebhooks"]) { if(d[k]!==false){ console.error(k+" is not false"); process.exit(1) } }' "$features"
+          headers=$(curl -sSf --retry 3 --retry-delay 5 -D - -o /dev/null https://test.proinspect.systems/)
+          grep -qi '^strict-transport-security:' <<< "$headers"
+          grep -qi '^x-frame-options: DENY' <<< "$headers"

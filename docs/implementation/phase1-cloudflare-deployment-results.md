@@ -24,8 +24,8 @@ Evidence date: 2026-12-23 (UTC). Repository `main` at `fa79b76`. No secrets, tok
 
 ## Not completed or not verified
 
-- **Formal D1 export backup.** The D1 export endpoint returned "Not currently exporting anything" and no download URL. The pre-migration checkpoint above is a schema and row-count check, not an exported backup. OB-10 (independent backup) remains open.
-- **`cf` CLI authentication.** `cf auth whoami` still reports `authenticated: false`. The deployment was performed through the authenticated Cloudflare Plugin. The `npm run deploy` runbook path with the CLI is unverified (OB-18).
+- **Formal D1 export backup.** Superseded: a D1 export was completed on 2026-12-23 and copied to the R2 backup bucket, with a local SQLite restore check. See [phase1-final-acceptance.md](phase1-final-acceptance.md). The live D1 restore was not executed.
+- **`cf` CLI authentication.** `cf auth whoami` still reports `authenticated: false`. The deployment was performed through the authenticated Cloudflare Plugin. The automated path is `.github/workflows/worker-deploy.yml`, which is blocked until `CLOUDFLARE_API_TOKEN` is set in the `cloudflare-development` environment (OB-18).
 - **Temporary-account deployment.** Not used and not permitted.
 - **Workers Paid, Containers, paid services.** Not activated.
 
@@ -33,14 +33,13 @@ Evidence date: 2026-12-23 (UTC). Repository `main` at `fa79b76`. No secrets, tok
 
 | ID | Status | Needed to close |
 | --- | --- | --- |
-| OB-18 | Open (CLI path) | Authenticate the `cf` CLI with a least-privilege credential, or accept the Plugin path as the deployment method and update the runbook. |
-| OB-19 | Partly closed | Required checks, no force-push/deletion, and both environments are configured. Owner decision open: whether to require PR approval on `main` (not enabled). |
-| OB-20 | Open | Owner approval before any promotion of the Frappe candidate to `16-dev`. Merges to `main` still trigger the candidate job (publishes only `sha-<commit>`). |
+| OB-18 | Open (secret) | Owner sets the scoped `CLOUDFLARE_API_TOKEN` environment secret (`gh secret set CLOUDFLARE_API_TOKEN --env cloudflare-development`), then the workflow is run and its result recorded. |
+| OB-19 | Closed (decision recorded) | Required checks, no force-push/deletion, and both Frappe environments are configured. Owner decision 2026-12-24: PR approval is not required (single-owner model). |
+| OB-20 | Deferred (owner approval) | Owner approval before any promotion of the Frappe candidate to `16-dev`. Merges to `main` still trigger the candidate job (publishes only `sha-<commit>`). |
 | OB-21 | Checked: no auto-deploy | Git build integration is absent and deployments are manual. Keep this under review if a Workers Builds connection is added later. |
-| OB-10 | Open | Obtain a D1 export backup (export token or dashboard export) before any further schema change. |
+| OB-10 | Closed (D1 scope) | D1 export and R2 copy completed; restic and document-copy verification not configured. See final acceptance. |
 
 ## Next steps
 
-1. Owner: decide whether to require PR approval on `main` (OB-19).
-2. Owner: decide the CLI authentication path (OB-18).
-3. Owner: approve or defer promotion of the candidate (OB-20).
+1. Owner: set `CLOUDFLARE_API_TOKEN` in the `cloudflare-development` environment (OB-18), then run the deploy workflow.
+2. Owner: approve or defer promotion of the candidate (OB-20).
