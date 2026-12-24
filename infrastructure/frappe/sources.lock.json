@@ -102,6 +102,26 @@
         "frappe",
         "payments"
       ]
+    },
+    {
+      "name": "erpnext_australian_localisation",
+      "url": "https://github.com/Arus-Info/ERPNext-Australian-Localisation",
+      "ref": "v16.3.4",
+      "version": "16.3.4",
+      "sha": "fe3c72b747fdca96dd873bc9105fe7c63eaebe97",
+      "requires": [
+        "erpnext"
+      ]
+    },
+    {
+      "name": "builder",
+      "url": "https://github.com/frappe/builder",
+      "ref": "v1.40.1",
+      "version": "1.40.1",
+      "sha": "1ecc0a51c50efa68fd5d5c8a2cba5d903f927d30",
+      "requires": [
+        "frappe"
+      ]
     }
   ],
   "localApps": [

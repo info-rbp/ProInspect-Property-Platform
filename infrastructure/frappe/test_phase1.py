@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import unittest
 
 from phase1 import guard
-from lock import normalize_distribution, validate_manifest
+from lock import load_lock, normalize_distribution, validate_manifest
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent / 'runtime/scripts'))
@@ -144,6 +144,64 @@ class Tests(unittest.TestCase):
         self.assertEqual(validate_manifest(lock, apps_json, python_lock),
                          ['frappe', 'future_app', 'local_app'])
         self.assertEqual(normalize_distribution('Local_App==0.2.0'), ('local-app', '0.2.0'))
+
+    def test_lock_allows_non_frappe_upstream_owner(self):
+        def lock_with(name, url):
+            return {
+                'apps': [
+                    {'name': 'frappe', 'url': 'https://github.com/frappe/frappe',
+                     'sha': 'a' * 40, 'version': '16.68.0', 'requires': []},
+                    {'name': name, 'url': url, 'sha': 'b' * 40,
+                     'version': '1.0.0', 'requires': ['frappe']},
+                ],
+                'localApps': [],
+                'flow': {'sha': 'a' * 40, 'version': '0.1.31'},
+            }
+
+        au = lock_with('erpnext_australian_localisation',
+                       'https://github.com/Arus-Info/ERPNext-Australian-Localisation')
+        self.assertEqual(validate_manifest(au), ['frappe', 'erpnext_australian_localisation'])
+        self.assertRaises(SystemExit, validate_manifest,
+                          lock_with('erpnext', 'https://github.com/Arus-Info/ERPNext-Australian-Localisation'))
+
+    def test_real_lock_validates_with_apps_and_python_locks(self):
+        lock = load_lock()
+        names = validate_manifest(lock, (ROOT / 'apps.json').read_text(),
+                                  (ROOT / 'python.lock').read_text())
+        self.assertIn('erpnext_australian_localisation', names)
+        self.assertIn('builder', names)
+        python_lock = (ROOT / 'python.lock').read_text()
+        required = [
+            'builder==1.40.1',
+            'erpnext_australian_localisation==16.3.4',
+            'duckdb==1.4.3',
+            'litellm==1.103.11',
+            'boto3==1.45.8',
+            'botocore==1.45.8',
+            'jsmin==3.0.1',
+            'csscompressor==0.9.5',
+            'json_repair==0.64.10',
+            'openai==2.54.0',
+            'tiktoken==0.14.0',
+            'tokenizers==0.23.3',
+            'huggingface_hub==2.8.0',
+            's3transfer==0.19.5',
+            'fastuuid==0.14.0',
+            'h2==4.4.1',
+            'hpack==4.2.0',
+            'hyperframe==6.2.1',
+            'importlib_metadata==8.9.0',
+            'jmespath==1.1.0',
+            'jsonschema==4.26.0',
+            'pydantic-settings==2.16.4',
+            'python-dotenv==1.2.4',
+            'truststore==0.10.5',
+            'zipp==4.1.2',
+            'rpds-py==2026.9.1',
+            'referencing==0.37.0',
+        ]
+        for pin in required:
+            self.assertIn(pin + '\n', python_lock, pin)
         lock['localApps'][0]['requires'] = ['missing_app']
         self.assertRaises(SystemExit, validate_manifest, lock)
 
@@ -159,6 +217,30 @@ class Tests(unittest.TestCase):
             self.assertIn('proinspect_connect', phase1.intended_apps())
         with mock.patch.dict(os.environ, {'PROINSPECT_EXPECTED_APPS': 'not-json'}):
             self.assertRaises(Exception, phase1.expected_apps)
+
+    def test_au_company_hooks_patch(self):
+        target = self.root / 'apps/erpnext_australian_localisation/overrides/company.py'
+        target.parent.mkdir(parents=True)
+        target.write_text('import frappe\n\n\ndef initial_company_setup():\n    pass\n')
+        subprocess.run([sys.executable, ROOT / 'patches' / 'fix_erpnext_australian_localisation_company_hooks.py', str(self.root)],
+                       check=True, capture_output=True)
+        source = target.read_text()
+        self.assertNotIn('import frappe', source)
+        for name in ('initial_company_setup', 'after_insert', 'on_update',
+                      'create_simpler_bas_report_setup', 'update_aulocalisation_settings'):
+            self.assertIn('def ' + name, source)
+        subprocess.run([sys.executable, ROOT / 'patches' / 'fix_erpnext_australian_localisation_company_hooks.py', str(self.root)],
+                       check=True, capture_output=True)
+        scope = {}
+        exec(source, scope)
+        for name in ('initial_company_setup', 'after_insert', 'on_update',
+                      'create_simpler_bas_report_setup', 'update_aulocalisation_settings'):
+            self.assertTrue(callable(scope[name]), name)
+
+    def test_au_company_hooks_missing_target(self):
+        p = subprocess.run([sys.executable, ROOT / 'patches' / 'fix_erpnext_australian_localisation_company_hooks.py', self.root],
+                           capture_output=True)
+        self.assertNotEqual(p.returncode, 0, p.stderr)
 
 
 if __name__ == '__main__':

@@ -34,5 +34,13 @@
   {
     "url": "https://github.com/frappe/lms",
     "branch": "pi-85fd526caa8283a18e4a7cf3a2115dba1a88d243"
+  },
+  {
+    "url": "https://github.com/Arus-Info/ERPNext-Australian-Localisation",
+    "branch": "pi-fe3c72b747fdca96dd873bc9105fe7c63eaebe97"
+  },
+  {
+    "url": "https://github.com/frappe/builder",
+    "branch": "pi-1ecc0a51c50efa68fd5d5c8a2cba5d903f927d30"
   }
 ]

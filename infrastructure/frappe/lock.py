@@ -80,6 +80,25 @@ def validate_local_source(source, app):
                       hooks.read_text(), re.M) is not None, 'local app hooks.app_name: ' + name)
 
 
+def upstream_repo_name(name):
+    """Normalise an application name the same way PEP 503 normalises distributions."""
+    return re.sub(r'[-_.]+', '-', name).lower()
+
+
+def valid_upstream_url(name, url):
+    """Allow any GitHub owner for non-frappe apps, while normalising repo names."""
+    prefix = 'https://github.com/'
+    if not isinstance(url, str) or not url.startswith(prefix):
+        return False
+    parts = url[len(prefix):].split('/')
+    if len(parts) != 2 or not parts[0] or not parts[1]:
+        return False
+    owner, repo = parts
+    if not re.fullmatch(r'[A-Za-z0-9-]+', owner):
+        return False
+    return re.sub(r'[-_.]+', '-', repo).lower() == upstream_repo_name(name)
+
+
 def validate_manifest(lock, apps_json_text=None, python_lock_text=None):
     apps = lock.get('apps')
     require(isinstance(apps, list) and apps, 'apps manifest')
@@ -91,7 +110,7 @@ def validate_manifest(lock, apps_json_text=None, python_lock_text=None):
         require(isinstance(name, str) and APP_NAME.fullmatch(name), 'app name')
         require(name not in seen, 'duplicate app: ' + name)
         require(isinstance(sha, str) and re.fullmatch('[0-9a-f]{40}', sha), name)
-        require(isinstance(url, str) and url == 'https://github.com/frappe/' + name, name)
+        require(isinstance(url, str) and valid_upstream_url(name, url), name)
         require(isinstance(app.get('version'), str) and VERSION.fullmatch(app['version']), name)
         requires = app.get('requires')
         require(isinstance(requires, list) and all(isinstance(dep, str) for dep in requires), name)
