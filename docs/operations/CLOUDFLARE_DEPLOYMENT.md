@@ -63,10 +63,15 @@ Cloudflare keeps previous Worker versions. Roll back via the dashboard, or with 
 
 ## Automated builds
 
-Automated deployment is `.github/workflows/worker-deploy.yml`: it runs on `main` in the protected `cloudflare-development` environment, with a concurrency guard, the test/build/deploy:check steps, `--no-provision`, and live health, features and header checks. The environment secret `CLOUDFLARE_API_TOKEN` is set (scoped: Workers Scripts edit; D1 edit on `proinspect-property-platform-db`; R2 read on `proinspect-property-platform-private`). Post-deploy, `scripts/verify-deployment.mjs` runs read-only live checks. `infrastructure/cloudflare/DEPLOYMENT.md` records earlier Git-connected builds; Cloudflare Workers Builds must be disconnected (OB-21, still connected as of 2026-12-24).
+Automated deployment is `.github/workflows/worker-deploy.yml`: it runs on `main` in the protected `cloudflare-development` environment, with a concurrency guard, the test/build/deploy:check steps, `--no-provision`, and live health, features and header checks. The environment secret `CLOUDFLARE_API_TOKEN` is set (scoped: Workers Scripts edit; D1 edit on `proinspect-property-platform-db`; R2 read on `proinspect-property-platform-private`). Post-deploy, `scripts/verify-deployment.mjs` runs read-only live checks. The owner-actioned Workers Builds disconnection was verified 2026-12-24 (trigger list empty; trigger `35c72e7e-76bf-43bc-be63-ec3be40f9e9e` deleted `2026-12-24T01:38:37Z`); GitHub Actions is the single automated path and OB-21 is closed. Evidence: [phase1-cloudflare-deployment-results.md](../implementation/phase1-cloudflare-deployment-results.md).
+
+## Live state (verified 2026-12-24)
+
+- Worker version `715f44f6-4d16-40c9-89f6-d25bf8e61342` at 100% (deployment `eb0fe3a0…`, `2026-12-24T01:32:14Z`); bindings D1 `DB` → `149b8dc1-67d7-4fba-8cdd-a4c5cbb702a8` and R2 `DOCUMENTS` → `proinspect-property-platform-private` intact; twelve custom domains enabled.
+- `/api/v1/health` and `/api/v1/features` verified live; all flags remain `false`; eight portal shells return 200.
+- Local `cf` CLI remains unauthenticated; deployment uses the GitHub Actions environment secret.
 
 ## Blocked until an operator supplies access
 
-- Cloudflare authentication (the local `cf` login expired and no API token was supplied).
-- Verification of the live `test-contractors.` route.
-- Verification of the actual D1 and R2 identifiers in the account.
+- Local `cf` CLI login/API token for manual fallback (workflow deployment path is operational).
+- Persistent backend/tunnel routing to Keycloak/Frappe/Documenso origins (OB-11). DNS/tunnel must not be changed without approval.
