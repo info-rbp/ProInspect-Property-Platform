@@ -36,7 +36,7 @@ The following was recorded in repository documentation before this closeout and 
 
 | Resource | Recorded state |
 | --- | --- |
-| Cloudflare Worker | `proinspect-property-platform`, single development environment; deploy via `.github/workflows/worker-deploy.yml` on `main` (protected environment `cloudflare-development`; secret `CLOUDFLARE_API_TOKEN` not yet set); manual fallback `npm run deploy` |
+| Cloudflare Worker | `proinspect-property-platform`, single development environment; deploy via `.github/workflows/worker-deploy.yml` on `main` (protected environment `cloudflare-development`; secret `CLOUDFLARE_API_TOKEN` set; last run `51481479869`, version `ce4affc7`); manual fallback `npm run deploy`. Workers Builds Git connection must be disconnected (OB-21) |
 | D1 | Dedicated remote database bound as `DB`; technical migration `0001_platform_foundation` applied 2026-12-23 (no business schema); 10 of 10 Free database slots in use |
 | R2 documents | Private Standard bucket bound as `DOCUMENTS`; initial empty/private verification recorded |
 | R2 backups | Separate private Standard bucket, not bound to the Worker |

@@ -30,7 +30,8 @@ Restore was verified only in local SQLite and CI. A restore into the live D1 dat
 - Workflow `.github/workflows/worker-deploy.yml` is the single automated deployment mechanism. It runs on `main` for deployable changes or manually. It runs `npm test`, the builds, `deploy:check`, `npm run deploy` with `--no-provision`, and live health, features and security-header checks.
 - It uses the protected GitHub environment `cloudflare-development` (branch policy `main`). Variables are set: `CLOUDFLARE_ACCOUNT_ID`, `PROINSPECT_D1_DATABASE_ID`, `PROINSPECT_D1_DATABASE_NAME`, `PROINSPECT_R2_BUCKET_NAME`. The live `DOCUMENTS` binding was confirmed to use `proinspect-property-platform-private`.
 - `actionlint` passes on all workflows.
-- **Blocked:** the environment secret `CLOUDFLARE_API_TOKEN` is not set. The job fails at its first step until it is added. The token should be scoped to Workers Scripts edit, D1 edit on `proinspect-property-platform-db`, and R2 read on `proinspect-property-platform-private`. Set it with `gh secret set CLOUDFLARE_API_TOKEN --env cloudflare-development`. The first run has not been executed, so automated deployment is not yet verified.
+- **Verified:** environment secret `CLOUDFLARE_API_TOKEN` is set (scoped to Workers Scripts edit, D1 edit on `proinspect-property-platform-db`, R2 on `proinspect-property-platform-private`). Deploy run `51481479869` succeeded on `44d4885`; Worker version `ce4affc7-d86e-41fc-b039-cc5b115346a4`. `scripts/verify-deployment.mjs` (read-only, registry-driven) passed live. No D1 or R2 resource was created.
+- **Open (OB-21):** a Workers Builds check run for `proinspect-property-platform` also succeeded on `44d4885` (version `4c6cf44d-9f2b-4027-b12b-3defc52e05d3`). The Git build connection must be disconnected by the owner in the Cloudflare dashboard so that GitHub Actions is the only deploy path.
 - The `cf` CLI login path is not used. The deployment token replaces it.
 
 ## Admin status interface
@@ -48,7 +49,7 @@ Restore was verified only in local SQLite and CI. A restore into the live D1 dat
 
 | ID | Status |
 | --- | --- |
-| CLOUDFLARE_API_TOKEN environment secret (OB-18) | Blocked until the owner adds it. |
+| Workers Builds Git connection (OB-21) | Open: owner must disconnect it in the Cloudflare dashboard. |
 | Protected admin status page (OB-04) | Blocked until Keycloak authentication is verified. |
 | Promotion of the Frappe candidate to `16-dev` (OB-20, OB-08) | Deferred pending owner approval. |
 | Frappe runtime and site acceptance (OB-02, OB-03, OB-05 to OB-09) | Open; out of scope for this close-out. |
