@@ -7,6 +7,7 @@ DEFAULT_FEATURE_FLAGS: tuple[dict[str, object], ...] = (
     {"key": "core.api.v1", "enabled": 0, "description": "Versioned ProInspect Connect API"},
     {"key": "integrations.keycloak", "enabled": 0, "description": "Keycloak OIDC integration"},
     {"key": "integrations.documenso", "enabled": 0, "description": "Documenso signing integration"},
+    {"key": "payments.stripe", "enabled": 0, "description": "Stripe payment integration"},
 )
 
 

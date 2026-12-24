@@ -27,7 +27,7 @@
       "fieldname": "provider",
       "fieldtype": "Select",
       "label": "Provider",
-      "options": "documenso",
+      "options": "documenso\nstripe",
       "default": "documenso",
       "reqd": 1
     },

@@ -26,5 +26,13 @@
   {
     "url": "https://github.com/frappe/wiki",
     "branch": "pi-4ddc7dc06fcc4585eb293f5d3a5932abe43ab35c"
+  },
+  {
+    "url": "https://github.com/frappe/payments",
+    "branch": "pi-b51f7a9887e1182d114598f0b8ab3ff06150ca0e"
+  },
+  {
+    "url": "https://github.com/frappe/lms",
+    "branch": "pi-85fd526caa8283a18e4a7cf3a2115dba1a88d243"
   }
 ]

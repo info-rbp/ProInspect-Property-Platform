@@ -76,7 +76,8 @@ class FeatureFlagTests(unittest.TestCase):
         self.assertTrue(resolved["core.api.v1"])
         self.assertNotIn("unknown", resolved)
         self.assertTrue(is_enabled(resolved, "core.api.v1"))
-        self.assertEqual(len(DEFAULT_FEATURE_FLAGS), 3)
+        self.assertEqual(len(DEFAULT_FEATURE_FLAGS), 4)
+        self.assertEqual(default_flag_map().get("payments.stripe"), False)
 
 
 class AdapterTests(unittest.TestCase):
