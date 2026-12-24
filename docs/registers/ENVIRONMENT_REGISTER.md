@@ -1,21 +1,21 @@
 # Environment register
 
-Status reconciled **2026-12-24** against `main` at `655f22aa8c9bcd59b6ea27ee2203c156d3978ec7` and the expanded application work. Earlier closeout rows are retained as historical evidence. This register does not authorise changes to any live Cloudflare, DNS, tunnel, GitHub environment or existing Docker resource. Read-only inspection only; no live mutation of Cloudflare/DNS/existing Docker was made by this work (owner action disconnected Workers Builds externally).
+Status reconciled **2026-12-24** against `main` at `7525f89b21d2d7d1dc425cc3f21ce97819cc4c9e` and the expanded application work (combined expanded candidate run `51519890287`). Earlier closeout rows are retained as historical evidence. This register does not authorise changes to any live Cloudflare, DNS, tunnel, GitHub environment or existing Docker resource. Read-only inspection only; no live mutation of Cloudflare/DNS/existing Docker was made by this work (owner action disconnected Workers Builds externally).
 
 ## Repository and baseline
 
 | Item | Value |
 | --- | --- |
 | Repository | `info-rbp/ProInspect-Property-Platform` (public; visibility must not be changed by automation) |
-| Branch / base | `main` at `655f22aa8c9bcd59b6ea27ee2203c156d3978ec7`; expanded work proceeds on incremental `phase1/expansion-*` branches/PRs |
-| Work state | Historical Phase 1 closeout merged through PR #14; Cloudflare Worker and foundation operational; expanded Phase 1 application work in progress (see [plan](../implementation/phase1-expansion-implementation-plan.md)). |
-| Historical verified image | `ghcr.io/info-rbp/proinspect-frappe@sha256:5e043088f96e9d177ed5323053222db2b4213b5d84dc306d87cadc818999774c` (preserve) |
+| Branch / base | `main` at `7525f89b21d2d7d1dc425cc3f21ce97819cc4c9e` (expanded application PRs merged; see [phase1-application-expansion-results.md](../implementation/phase1-application-expansion-results.md)) |
+| Work state | Historical Phase 1 closeout merged through PR #14; expanded Phase 1 application work completed through combined expanded candidate run `51519890287` (head `7525f89b21d2d7d1dc425cc3f21ce97819cc4c9e`, digest `sha256:6417bb4d…`, job `159220963080`); Cloudflare Worker and foundation operational; see [phase1-application-expansion-results.md](../implementation/phase1-application-expansion-results.md) and [phase1-expansion-implementation-plan.md](../implementation/phase1-expansion-implementation-plan.md). |
+| Expanded candidate | Combined remote ARM64 candidate run `51519890287` (head `7525f89b21d2d7d1dc425cc3f21ce97819cc4c9e`, job `159220963080`, immutable tag `sha-7525f89b21d2d7d1dc425cc3f21ce97819cc4c9e`, digest `sha256:6417bb4d4d2962cfb7274db867b3ee5fea444024c5cdb84e8a9286113e4ed70c`); expanded apps (Wiki, Payments, Learning, AU Localisation, Builder) built, installed, migrated and published acceptance; Doc Intelligence/DocStudio excluded from the combined candidate operational scope | `ghcr.io/info-rbp/proinspect-frappe@sha256:5e043088f96e9d177ed5323053222db2b4213b5d84dc306d87cadc818999774c` (preserve) |
 | Previous accepted candidate | `ghcr.io/info-rbp/proinspect-frappe:sha-efa21af42bc046364bca6107866f27cbb35bf2e0` digest `sha256:2e9511aaefcba882118590bb29039d0427a679402805c97452e9f3e8ab6527f9`, workflow run `51368081182` (preserve; not promoted to `16-dev`) |
 | Historical build evidence | Source commit `b596cff7dc295b803d1ab4000aaed814d1344e05`; workflow run `51263508606`; `verified-build.json` unchanged |
 | Historical local tag | `proinspect/frappe:16-verified-baseline` (must be retained) |
 | Installed baseline applications | Frappe 16.68.0, ERPNext 16.64.0, HRMS 16.61.0, CRM 16.10.0, Helpdesk 16.3.0, Insights 3.52.2, Telephony 0.0.1, Flow 0.1.31 |
 | Candidate build inputs | `Containerfile`, `apps.json`, `sources.lock.json`, `python.lock`, `lock.py`, `phase1.py`, `patches/`; expanded lock adds Wiki, Payments, Learning, Australian Localisation, Builder, Doc Intelligence, DocStudio in approved batches |
-| Candidate custom app | `services/frappe/proinspect_connect` expanded with document-control, specification-retrieval, payment and learning technical foundations; installed and accepted in candidate run `51368081182`; expanded scope verified by expanded candidate build (OB-22) |
+| Candidate custom app | `services/frappe/proinspect_connect` expanded with document-control, specification-retrieval, payment and learning technical foundations; installed and accepted in candidate run `51368081182`; expanded scope verified by expanded candidate run `51519890287` (OB-22 closed) |
 
 ## Existing Frappe runtime to preserve
 
@@ -78,5 +78,5 @@ The host cannot currently run the combined runtime stack under the configured ca
 
 - Keycloak identity profile (candidate configuration only; PostgreSQL database/role script authored; no runtime/credentials created).
 - Documenso signing profile (candidate configuration only; local synthetic certificate path authored; no runtime/admin/API token/webhook configured).
-- Candidate Frappe image / `proinspect_connect` installation / migration / cutover.
+- Candidate Frappe image / `proinspect_connect` installation / migration / cutover (only for the expanded applications in the combined expanded candidate run `51519890287`; Doc Intelligence/DocStudio excluded).
 - Remote backup restic repository, D1 export, document copy, scheduler/alerting and tunnel connector.

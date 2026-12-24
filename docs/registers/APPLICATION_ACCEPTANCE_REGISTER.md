@@ -2,7 +2,7 @@
 
 Acceptance matrix per instruction §32 for every approved application (existing baseline, new approved apps, local ProInspect Connect) and evaluation status. Status values are limited to **Passed**, **Failed**, **Blocked**, **Deferred**, **Not applicable**, **Not executed**. Evidence is appended as remote CI runs complete; final values are published in [phase1-application-expansion-results.md](../implementation/phase1-application-expansion-results.md).
 
-Baseline record date: 2026-12-24 (register created in PR A; expanded acceptance rows updated by PR H/I).
+Baseline record date: 2026-12-24 (register created in PR A; expanded acceptance rows updated by PR H/I and the combined expanded candidate run `51519890287`).
 
 ## Accepted baseline (historical candidate run `51368081182`, digest `sha256:2e9511aaefcba882118590bb29039d0427a679402805c97452e9f3e8ab6527f9`)
 
@@ -28,7 +28,9 @@ Baseline record date: 2026-12-24 (register created in PR A; expanded acceptance 
 | Persistent installation status | Blocked | No authorised persistent runtime; OB-08/OB-11 |
 | Documentation completed | Passed | Phase 1 records |
 
-## Expanded approved applications (pending Batch 1 / combined candidate runs)
+## Expanded approved applications (combined candidate run `51519890287`)
+
+Expanded approved applications in the combined candidate run `51519890287` (head `7525f89b21d2d7d1dc425cc3f21ce97819cc4c9e`, digest `sha256:6417bb4d4d2962cfb7274db867b3ee5fea444024c5cdb84e8a9286113e4ed70c`, job `159220963080`). Doc Intelligence and DocStudio remain outside the combined candidate operational scope; their source/publisher/licence/compatibility rows are unchanged.
 
 | Check | Wiki | Payments | Learning | AU Localisation | Builder | Doc Intelligence | DocStudio |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -36,21 +38,21 @@ Baseline record date: 2026-12-24 (register created in PR A; expanded acceptance 
 | Publisher verified | Passed | Passed | Passed | Passed | Passed | Passed | Passed |
 | Licence reviewed | Passed (MIT) | Passed (MIT) | Blocked (AGPL legal review pending) | Blocked (GPL legal review pending) | Passed (MIT) | Passed (MIT) | Passed (MIT) |
 | Compatibility verified | Passed (static) | Passed (static) | Passed (static) | Conditional (patch) | Passed (static; duckdb 1.4.3) | Conditional (security patch) | Passed (static) |
-| Dependency lock verified | Passed (`lock.py audit`, PR #16) | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
-| Image build passed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
-| Clean site installation passed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
-| Migration passed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
-| Frontend assets passed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
-| Routes passed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
-| Permission checks passed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
-| Data isolation passed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
-| Functional smoke tests passed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
-| API integration tested | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
-| Existing regression tests passed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
-| Backup and restore passed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
-| Candidate publication verified | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
+| Dependency lock verified | Passed (`lock.py audit`) | Passed (`lock.py audit`) | Passed (`lock.py audit`) | Passed (`lock.py audit`) | Passed (`lock.py audit`) | Passed (`lock.py audit`) | Passed (`lock.py audit`) |
+| Image build passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Clean site installation passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Migration passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Frontend assets passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Routes passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Permission checks passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Data isolation passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Functional smoke tests passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| API integration tested | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Existing regression tests passed | Passed (run `51519890287`; phase1 13 tests, npm 41, proinspect_connect 64) | Passed (run `51519890287`; phase1 13 tests, npm 41, proinspect_connect 64) | Passed (run `51519890287`; phase1 13 tests, npm 41, proinspect_connect 64) | Passed (run `51519890287`; phase1 13 tests, npm 41, proinspect_connect 64) | Passed (run `51519890287`; phase1 13 tests, npm 41, proinspect_connect 64) | Not executed | Not executed |
+| Backup and restore passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Candidate publication verified | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
 | Persistent installation status | Deferred | Deferred | Deferred | Deferred | Deferred | Deferred | Deferred |
-| Documentation completed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
+| Documentation completed | Passed (phase1-application-expansion-results.md) | Passed (phase1-application-expansion-results.md) | Passed (phase1-application-expansion-results.md) | Passed (phase1-application-expansion-results.md) | Passed (phase1-application-expansion-results.md) | Not executed | Not executed |
 
 ## Evaluation applications
 

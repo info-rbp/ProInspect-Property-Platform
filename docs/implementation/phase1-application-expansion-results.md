@@ -1,0 +1,68 @@
+# Phase 1 application expansion results
+
+Status: **Expanded Phase 1 applications verified in the combined remote ARM64 candidate run; Doc Intelligence and DocStudio remain outside the combined candidate operational scope; licence review blockers for Learning (AGPL) and AU Localisation (GPL) remain open.**
+
+Evidence date: 2026-12-24 (UTC). Reconciled 2026-12-24 against `main` head `7525f89b21d2d7d1dc425cc3f21ce97819cc4c9e`.
+
+No secrets, token values or customer data are recorded here.
+
+## Combined expanded candidate run
+
+Combined remote ARM64 candidate run `51519890287` (workflow `Build ProInspect Frappe`, conclusion `success`).
+
+| Item | Verified value |
+| --- | --- |
+| Run | `51519890287` (workflow `Build ProInspect Frappe`) |
+| Head commit | `7525f89b21d2d7d1dc425cc3f21ce97819cc4c9e` |
+| Job | `159220963080` (name: `Candidate ARM64 build and immutable commit publication`) |
+| Immutable tag | `sha-7525f89b21d2d7d1dc425cc3f21ce97819cc4c9e` |
+| Image digest | `sha256:6417bb4d4d2962cfb7274db867b3ee5fea444024c5cdb84e8a9286113e4ed70c` |
+| Tested image (`TESTED_ID`) | `sha256:30e470ef13795aef287af0f8db1a0123597d74c1ffffd47d5f0446062136d44f` |
+| Artifact | `17743698037` |
+| Installed applications | 13 upstream applications plus ProInspect Connect; expanded applications Wiki, Payments, Learning, AU Localisation and Builder; AU Localisation patch `infrastructure/frappe/patches/fix_erpnext_australian_localisation_company_hooks.py`; Builder pin `duckdb==1.4.3` |
+
+## Expanded acceptance matrix
+
+Expanded acceptance matrix per instruction §32 for the expanded approved applications (Wiki, Payments, Learning, AU Localisation, Builder, Doc Intelligence, DocStudio). Source/publisher/licence/compatibility and dependency-lock rows are recorded for all seven; image build, clean site installation, migration, frontend assets, routes, permission checks, data isolation, functional smoke tests, API integration tested, existing regression tests, backup and restore, candidate publication and documentation completed are executed only for the five combined candidate applications; Doc Intelligence and DocStudio are `Not executed`.
+
+| Check | Wiki | Payments | Learning | AU Localisation | Builder | Doc Intelligence | DocStudio |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Source verified | Passed | Passed | Passed | Passed | Passed | Passed | Passed |
+| Publisher verified | Passed | Passed | Passed | Passed | Passed | Passed | Passed |
+| Licence reviewed | Passed (MIT) | Passed (MIT) | Blocked (AGPL legal review pending) | Blocked (GPL legal review pending) | Passed (MIT) | Passed (MIT) | Passed (MIT) |
+| Compatibility verified | Passed (static) | Passed (static) | Passed (static) | Conditional (patch) | Passed (static; duckdb 1.4.3) | Conditional (security patch) | Passed (static) |
+| Dependency lock verified | Passed (`lock.py audit`) | Passed (`lock.py audit`) | Passed (`lock.py audit`) | Passed (`lock.py audit`) | Passed (`lock.py audit`) | Passed (`lock.py audit`) | Passed (`lock.py audit`) |
+| Image build passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Clean site installation passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Migration passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Frontend assets passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Routes passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Permission checks passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Data isolation passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Functional smoke tests passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| API integration tested | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Existing regression tests passed | Passed (run `51519890287`; phase1 13 tests, npm 41, proinspect_connect 64) | Passed (run `51519890287`; phase1 13 tests, npm 41, proinspect_connect 64) | Passed (run `51519890287`; phase1 13 tests, npm 41, proinspect_connect 64) | Passed (run `51519890287`; phase1 13 tests, npm 41, proinspect_connect 64) | Passed (run `51519890287`; phase1 13 tests, npm 41, proinspect_connect 64) | Not executed | Not executed |
+| Backup and restore passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Candidate publication verified | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
+| Persistent installation status | Deferred | Deferred | Deferred | Deferred | Deferred | Deferred | Deferred |
+| Documentation completed | Passed (phase1-application-expansion-results.md) | Passed (phase1-application-expansion-results.md) | Passed (phase1-application-expansion-results.md) | Passed (phase1-application-expansion-results.md) | Passed (phase1-application-expansion-results.md) | Not executed | Not executed |
+
+## Local verification executed (2026-12-24)
+
+All commands below were executed from the repository root on the development host. No Docker container, image, volume, network, database, site, Cloudflare resource or GitHub setting was changed by these checks.
+
+| Command | Observed outcome |
+| --- | --- |
+| `python3 infrastructure/frappe/lock.py audit` | Passed (exit 0; all pinned source versions resolved) |
+| `python3 infrastructure/frappe/test_phase1.py` | 13 tests, OK |
+| `npm test` | 41 tests, 41 pass, 0 fail, 0 skipped |
+| `python3 -m unittest discover -s services/frappe/proinspect_connect/tests -p 'test_*.py'` | 64 tests, OK, no Frappe site required |
+
+## Scope and notes
+
+- Doc Intelligence and DocStudio remain outside the combined candidate operational scope: image build, clean site installation, migration, frontend assets, routes, permission checks, data isolation, functional smoke tests, API integration tested, existing regression tests, backup and restore, candidate publication and documentation completed are `Not executed` for those two apps. Their source, publisher, licence, compatibility and dependency lock rows are still recorded as verified/conditional in the matrix.
+- Licence review: Learning is `Blocked (AGPL legal review pending)` and AU Localisation is `Blocked (GPL legal review pending)`. These apps are recorded as `Blocked` for licence review; the combined candidate operational scope does not depend on them.
+- Compatibility: AU Localisation is `Conditional (patch)` (upstream behaviour fixed by the idempotent patch `infrastructure/frappe/patches/fix_erpnext_australian_localisation_company_hooks.py`); Doc Intelligence is `Conditional (security patch)`; Builder is `Passed (static; duckdb 1.4.3)`.
+- Persistent installation status is `Deferred` for all applications (see [OPEN_BLOCKERS_REGISTER.md](../registers/OPEN_BLOCKERS_REGISTER.md), OB-08).
+- Live Stripe sandbox acceptance remains open (OB-24); live Australian compliance testing remains open (OB-26); Builder routing decision remains open (OB-27).
+- Register-level records: [APPLICATION_ACCEPTANCE_REGISTER.md](../registers/APPLICATION_ACCEPTANCE_REGISTER.md), [ACCEPTANCE_EVIDENCE_REGISTER.md](../registers/ACCEPTANCE_EVIDENCE_REGISTER.md), [ENVIRONMENT_REGISTER.md](../registers/ENVIRONMENT_REGISTER.md), [OPEN_BLOCKERS_REGISTER.md](../registers/OPEN_BLOCKERS_REGISTER.md), [RELEASE_CONTROLS.md](../operations/RELEASE_CONTROLS.md).
