@@ -11,7 +11,27 @@ from pathlib import Path
 
 BENCH = Path(sys.argv[1]) if len(sys.argv) == 2 else Path("/home/frappe/frappe-bench")
 
-TARGET = BENCH / "apps/erpnext_australian_localisation/overrides/company.py"
+
+def find_target():
+    """Locate the upstream erpnext_australian_localisation overrides/company.py.
+
+    The app repository is cloned into apps/erpnext_australian_localisation,
+    so the Python package (and the overrides/company.py module imported by
+    install.py and hooks.py) lives under the package directory.
+    """
+    candidates = [
+        BENCH / "apps/erpnext_australian_localisation/overrides/company.py",
+        BENCH
+        / "apps/erpnext_australian_localisation/erpnext_australian_localisation/overrides/company.py",
+    ]
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    root = BENCH / "apps/erpnext_australian_localisation"
+    if root.is_dir():
+        for candidate in sorted(root.rglob("overrides/company.py")):
+            return candidate
+    return None
 
 STUB = '''"""Inert stub installed by the ProInspect patch set.
 
@@ -49,14 +69,15 @@ MARKER = "Inert stub installed by the ProInspect patch set"
 
 
 def patch():
-    if not TARGET.is_file():
-        raise SystemExit("Target not found: " + str(TARGET))
-    source = TARGET.read_text()
+    target = find_target()
+    if target is None:
+        raise SystemExit("Target not found: " + str(BENCH / "apps/erpnext_australian_localisation"))
+    source = target.read_text()
     if MARKER in source:
         print("Already patched")
         return
-    TARGET.write_text(STUB)
-    print("Patched " + str(TARGET))
+    target.write_text(STUB)
+    print("Patched " + str(target))
 
 
 if __name__ == "__main__":

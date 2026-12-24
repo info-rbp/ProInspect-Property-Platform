@@ -219,7 +219,7 @@ class Tests(unittest.TestCase):
             self.assertRaises(Exception, phase1.expected_apps)
 
     def test_au_company_hooks_patch(self):
-        target = self.root / 'apps/erpnext_australian_localisation/overrides/company.py'
+        target = self.root / 'apps/erpnext_australian_localisation/erpnext_australian_localisation/overrides/company.py'
         target.parent.mkdir(parents=True)
         target.write_text('import frappe\n\n\ndef initial_company_setup():\n    pass\n')
         subprocess.run([sys.executable, ROOT / 'patches' / 'fix_erpnext_australian_localisation_company_hooks.py', str(self.root)],
@@ -236,6 +236,18 @@ class Tests(unittest.TestCase):
         for name in ('initial_company_setup', 'after_insert', 'on_update',
                       'create_simpler_bas_report_setup', 'update_aulocalisation_settings'):
             self.assertTrue(callable(scope[name]), name)
+
+    def test_au_company_hooks_patch_flat_layout(self):
+        target = self.root / 'apps/erpnext_australian_localisation/overrides/company.py'
+        target.parent.mkdir(parents=True)
+        target.write_text('def initial_company_setup():\n    pass\n')
+        subprocess.run([sys.executable, ROOT / 'patches' / 'fix_erpnext_australian_localisation_company_hooks.py', str(self.root)],
+                       check=True, capture_output=True)
+        source = target.read_text()
+        self.assertIn('Inert stub installed by the ProInspect patch set', source)
+        subprocess.run([sys.executable, ROOT / 'patches' / 'fix_erpnext_australian_localisation_company_hooks.py', str(self.root)],
+                       check=True, capture_output=True)
+        self.assertIn('Inert stub installed by the ProInspect patch set', target.read_text())
 
     def test_au_company_hooks_missing_target(self):
         p = subprocess.run([sys.executable, ROOT / 'patches' / 'fix_erpnext_australian_localisation_company_hooks.py', self.root],
