@@ -120,6 +120,9 @@ jobs:
           cp infrastructure/frappe/patches/fix_helpdesk_tag_color.py \
             "$BUILD_DIR/patches/fix_helpdesk_tag_color.py"
 
+          cp infrastructure/frappe/patches/fix_erpnext_australian_localisation_company_hooks.py \
+            "$BUILD_DIR/patches/fix_erpnext_australian_localisation_company_hooks.py"
+
           python3 - "$BUILD_DIR" <<'PY'
           import json
           import shutil
