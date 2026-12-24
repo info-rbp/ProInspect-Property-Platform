@@ -19,7 +19,7 @@ Combined remote ARM64 candidate run `51519890287` (workflow `Build ProInspect Fr
 | Image digest | `sha256:6417bb4d4d2962cfb7274db867b3ee5fea444024c5cdb84e8a9286113e4ed70c` |
 | Tested image (`TESTED_ID`) | `sha256:30e470ef13795aef287af0f8db1a0123597d74c1ffffd47d5f0446062136d44f` |
 | Artifact | `17743698037` |
-| Installed applications | 13 upstream applications plus ProInspect Connect; expanded applications Wiki, Payments, Learning, AU Localisation and Builder; AU Localisation patch `infrastructure/frappe/patches/fix_erpnext_australian_localisation_company_hooks.py`; Builder pin `duckdb==1.4.3` |
+| Installed applications | 12 upstream applications plus ProInspect Connect (13 installed applications total); expanded applications Wiki, Payments, Learning, AU Localisation and Builder; AU Localisation patch `infrastructure/frappe/patches/fix_erpnext_australian_localisation_company_hooks.py`; Builder pin `duckdb==1.4.3` |
 
 ## Expanded acceptance matrix
 
