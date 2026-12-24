@@ -36,7 +36,7 @@ Baseline record date: 2026-12-24 (register created in PR A; expanded acceptance 
 | Publisher verified | Passed | Passed | Passed | Passed | Passed | Passed | Passed |
 | Licence reviewed | Passed (MIT) | Passed (MIT) | Blocked (AGPL legal review pending) | Blocked (GPL legal review pending) | Passed (MIT) | Passed (MIT) | Passed (MIT) |
 | Compatibility verified | Passed (static) | Passed (static) | Passed (static) | Conditional (patch) | Passed (static; duckdb 1.4.3) | Conditional (security patch) | Passed (static) |
-| Dependency lock verified | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
+| Dependency lock verified | Passed (`lock.py audit`, PR #16) | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
 | Image build passed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
 | Clean site installation passed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
 | Migration passed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed | Not executed |
