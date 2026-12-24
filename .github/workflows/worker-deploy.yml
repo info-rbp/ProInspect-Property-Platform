@@ -5,7 +5,8 @@ name: Deploy Development Worker
 # - Runs on main pushes that change deployable inputs, or manually.
 # - Deploys only through the protected `cloudflare-development` environment
 #   (branch policy: main). The scoped CLOUDFLARE_API_TOKEN environment secret is
-#   required; the job fails explicitly when it is absent.
+#   required; the job fails explicitly when it is absent. The token is exposed
+#   only to the steps that call Cloudflare.
 # - Uses --no-provision: never creates D1 databases, R2 buckets or Workers.
 # - Manual `cf deploy` via `npm run deploy` remains available as the fallback path.
 
@@ -19,6 +20,7 @@ on:
       - "packages/**"
       - "database/**"
       - "scripts/build-apps.mjs"
+      - "scripts/verify-deployment.mjs"
       - "package.json"
       - "package-lock.json"
       - ".node-version"
@@ -37,7 +39,6 @@ jobs:
     timeout-minutes: 20
     environment: cloudflare-development
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       PROINSPECT_D1_DATABASE_ID: ${{ vars.PROINSPECT_D1_DATABASE_ID }}
       PROINSPECT_D1_DATABASE_NAME: ${{ vars.PROINSPECT_D1_DATABASE_NAME }}
@@ -45,6 +46,8 @@ jobs:
       CI: "true"
     steps:
       - name: Require deployment credentials and resource settings
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           missing=0
           for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID PROINSPECT_D1_DATABASE_ID PROINSPECT_D1_DATABASE_NAME PROINSPECT_R2_BUCKET_NAME; do
@@ -71,15 +74,10 @@ jobs:
       - name: Dry-run deploy checks
         run: npm run deploy:check
       - name: Deploy Worker (no provisioning)
-        run: npm run deploy
-      - name: Verify live health
-        run: |
-          set -euo pipefail
-          base=https://test-api.proinspect.systems/api/v1
-          health=$(curl -sSf --retry 3 --retry-delay 5 "$base/health")
-          node -e 'const d=JSON.parse(process.argv[1]).data; if(d.status!=="ok"||d.service!=="proinspect-core-api"){process.exit(1)}' "$health"
-          features=$(curl -sSf --retry 3 --retry-delay 5 "$base/features")
-          node -e 'const d=JSON.parse(process.argv[1]).data; for (const k of ["businessFeatures","documentStorage","integrationWebhooks"]) { if(d[k]!==false){ console.error(k+" is not false"); process.exit(1) } }' "$features"
-          headers=$(curl -sSf --retry 3 --retry-delay 5 -D - -o /dev/null https://test.proinspect.systems/)
-          grep -qi '^strict-transport-security:' <<< "$headers"
-          grep -qi '^x-frame-options: DENY' <<< "$headers"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npm run deploy -- --tag "${GITHUB_SHA}" --message "GitHub Actions run ${GITHUB_RUN_ID} commit ${GITHUB_SHA}"
+      - name: Verify live deployment
+        # Read-only: health, feature flags, 8 application shells, service hostnames,
+        # security headers, unauthenticated session (401) and method/route handling.
+        run: node scripts/verify-deployment.mjs

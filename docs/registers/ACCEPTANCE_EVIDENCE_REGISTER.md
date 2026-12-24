@@ -75,11 +75,11 @@ Recorded in [phase1-cloudflare-deployment-results.md](../implementation/phase1-c
 | --- | --- | --- |
 | `npm test` (Node v24.14.1; pinned Node 22 not verified locally) | 41/41 passing | Executed locally |
 | `npm run build:apps`, `npm run build`, `npm run deploy:check` (synthetic variables) | Passing | Executed locally |
-| Cloudflare deployment | Worker `e841f061` live via authenticated Plugin, 2026-12-23 | Passed (automated workflow not yet run; OB-18) |
+| Cloudflare deployment | Run `51481479869` on `44d4885` succeeded; Worker version `ce4affc7-d86e-41fc-b039-cc5b115346a4`; earlier manual version `e841f061` | Passed (automated workflow, post-deploy verifier passed) |
 | D1 export and R2 copy (OB-10) | Export sha256 `95949ad6…0e24`; R2 copy md5 verified; local SQLite restore `ok` | Passed (D1 scope; live restore not executed) |
-| Deploy workflow `worker-deploy.yml` | `actionlint` passes; environment `cloudflare-development` and variables set | Statically validated; first run blocked on secret (OB-18) |
+| Deploy workflow `worker-deploy.yml` | `actionlint` passes; secret and variables set; run `51481479869` succeeded | Passed (OB-18 closed) |
 | GitHub protection (OB-19) | `main` required checks and no force-push/deletion; Frappe environments created, owner reviewer, `main` only; PR approval not required (owner decision) | Applied 2026-12-23 |
-| Remote Worker and hostname checks | Health/shell 200 on 12 hosts; API session 401, CORS, 404/405 and security headers verified | Passed |
+| Remote Worker and hostname checks | Health/shell 200 on 12 hosts; API session 401, CORS, 404/405 and security headers verified; API, 8 application shells and 3 non-API service hostnames (404, no shell) checked by `scripts/verify-deployment.mjs` | Passed |
 
 ## Historical baseline evidence (from input/record, not re-executed here)
 

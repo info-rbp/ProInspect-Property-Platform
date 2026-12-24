@@ -63,7 +63,7 @@ Cloudflare keeps previous Worker versions. Roll back via the dashboard, or with 
 
 ## Automated builds
 
-Automated deployment is `.github/workflows/worker-deploy.yml`: it runs on `main` in the protected `cloudflare-development` environment, with a concurrency guard, the test/build/deploy:check steps, `--no-provision`, and live health, features and header checks. The environment secret `CLOUDFLARE_API_TOKEN` must be set by the owner before the first run (scoped: Workers Scripts edit; D1 edit on `proinspect-property-platform-db`; R2 read on `proinspect-property-platform-private`). `infrastructure/cloudflare/DEPLOYMENT.md` records earlier Git-connected builds; do not enable Cloudflare Workers Builds alongside this workflow.
+Automated deployment is `.github/workflows/worker-deploy.yml`: it runs on `main` in the protected `cloudflare-development` environment, with a concurrency guard, the test/build/deploy:check steps, `--no-provision`, and live health, features and header checks. The environment secret `CLOUDFLARE_API_TOKEN` is set (scoped: Workers Scripts edit; D1 edit on `proinspect-property-platform-db`; R2 read on `proinspect-property-platform-private`). Post-deploy, `scripts/verify-deployment.mjs` runs read-only live checks. `infrastructure/cloudflare/DEPLOYMENT.md` records earlier Git-connected builds; Cloudflare Workers Builds must be disconnected (OB-21, still connected as of 2026-12-24).
 
 ## Blocked until an operator supplies access
 
