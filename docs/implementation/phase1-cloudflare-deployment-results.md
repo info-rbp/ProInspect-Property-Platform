@@ -10,7 +10,7 @@ Evidence dates: 2026-12-23 to 2026-12-24 (UTC). Repository `main` at `44d4885`. 
 | --- | --- |
 | Worker API and eight disabled app shells | PRs #2 to #9 merged. `npm test` 41/41 pass. Worker source unchanged since `b1cc833`, so the deployed code matches `main`. |
 | Cloudflare authentication (Plugin) | Authenticated as the operator account; account `8ca23ac6d2cc906d4dd13b8da5ea2b25`. |
-| Worker | `proinspect-property-platform` live at version `e841f061` (deployed 2026-12-23T16:11:08Z, 100% traffic). |
+| Worker | `proinspect-property-platform` live at version `b1dab9b4-e719-4f23-b4eb-d6ebba65c486` (run `51482857508`, merge commit `49171e7`, post-deploy verifier passed); earlier version `e841f061` (deployed 2026-12-23T16:11:08Z, 100% traffic). |
 | Bindings | D1 `DB` to `proinspect-property-platform-db`; R2 `DOCUMENTS` to `proinspect-property-platform-private`. |
 | Hostnames | Twelve custom domains enabled. Eight portal hosts return the HTML shell (200). `/api/v1/health` returns 200 on all twelve hosts. |
 | API behaviour (`test-api`) | Health, features and integrations return 200. `/api/v1/session` returns 401 without a token and with an invalid bearer. Unknown route returns 404. `POST` to health returns 405. CORS allows only the app origin; a foreign origin receives no `Access-Control-Allow-Origin`. Security headers present. |
