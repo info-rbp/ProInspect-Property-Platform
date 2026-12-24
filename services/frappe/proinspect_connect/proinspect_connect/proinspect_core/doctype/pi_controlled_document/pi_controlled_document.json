@@ -1,0 +1,223 @@
+{
+  "actions": [],
+  "allow_rename": 0,
+  "autoname": "hash",
+  "creation": "2026-12-23 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "document_id",
+    "document_title",
+    "category",
+    "version",
+    "status",
+    "document_owner",
+    "approver",
+    "access_class",
+    "effective_date",
+    "review_date",
+    "source_reference",
+    "change_summary",
+    "related_requirements",
+    "implementation_phase",
+    "wiki_page_ref",
+    "repository_ref",
+    "approval_evidence_ref",
+    "approved_by",
+    "approved_at",
+    "superseded_by"
+  ],
+  "fields": [
+    {
+      "fieldname": "document_id",
+      "fieldtype": "Data",
+      "label": "Document ID",
+      "reqd": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "description": "Format PI-<category 01-10>-<4 digits>, for example PI-03-0001."
+    },
+    {
+      "fieldname": "document_title",
+      "fieldtype": "Data",
+      "label": "Document Title",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "category",
+      "fieldtype": "Select",
+      "label": "Category",
+      "reqd": 1,
+      "options": "Business Source of Truth\nCorporate Governance\nOperational Procedures\nClient Knowledge Base\nTenant Knowledge Base\nContractor Knowledge Base\nTraining and Accreditation\nFinance and Compliance\nSystems and Technology\nDocument Control"
+    },
+    {
+      "fieldname": "version",
+      "fieldtype": "Int",
+      "label": "Version",
+      "reqd": 1,
+      "default": "1"
+    },
+    {
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "label": "Status",
+      "reqd": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "default": "Draft",
+      "options": "Draft\nUnder Review\nApproved\nPublished\nSuperseded\nArchived"
+    },
+    {
+      "fieldname": "document_owner",
+      "fieldtype": "Link",
+      "label": "Document Owner",
+      "options": "User",
+      "reqd": 1
+    },
+    {
+      "fieldname": "approver",
+      "fieldtype": "Link",
+      "label": "Designated Approver",
+      "options": "User",
+      "reqd": 1
+    },
+    {
+      "fieldname": "access_class",
+      "fieldtype": "Select",
+      "label": "Access Classification",
+      "reqd": 1,
+      "default": "Restricted",
+      "options": "Restricted\nInternal\nClient\nTenant\nContractor"
+    },
+    {
+      "fieldname": "effective_date",
+      "fieldtype": "Date",
+      "label": "Effective Date"
+    },
+    {
+      "fieldname": "review_date",
+      "fieldtype": "Date",
+      "label": "Review Date"
+    },
+    {
+      "fieldname": "source_reference",
+      "fieldtype": "Data",
+      "label": "Source Reference",
+      "reqd": 1
+    },
+    {
+      "fieldname": "change_summary",
+      "fieldtype": "Small Text",
+      "label": "Change Summary",
+      "reqd": 1
+    },
+    {
+      "fieldname": "related_requirements",
+      "fieldtype": "Small Text",
+      "label": "Related Requirement Identifiers"
+    },
+    {
+      "fieldname": "implementation_phase",
+      "fieldtype": "Data",
+      "label": "Implementation Phase"
+    },
+    {
+      "fieldname": "wiki_page_ref",
+      "fieldtype": "Data",
+      "label": "Wiki Page Reference"
+    },
+    {
+      "fieldname": "repository_ref",
+      "fieldtype": "Data",
+      "label": "Repository Reference"
+    },
+    {
+      "fieldname": "approval_evidence_ref",
+      "fieldtype": "Data",
+      "label": "Approval Evidence Reference"
+    },
+    {
+      "fieldname": "approved_by",
+      "fieldtype": "Link",
+      "label": "Approved By",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "approved_at",
+      "fieldtype": "Datetime",
+      "label": "Approved At",
+      "read_only": 1
+    },
+    {
+      "fieldname": "superseded_by",
+      "fieldtype": "Link",
+      "label": "Superseded By",
+      "options": "PI Controlled Document",
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "links": [],
+  "module": "ProInspect Core",
+  "name": "PI Controlled Document",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 0,
+      "email": 0,
+      "export": 0,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 0,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 0,
+      "email": 0,
+      "export": 0,
+      "print": 0,
+      "read": 1,
+      "report": 0,
+      "role": "PI Document Author",
+      "share": 0,
+      "write": 1
+    },
+    {
+      "create": 0,
+      "delete": 0,
+      "email": 0,
+      "export": 0,
+      "print": 0,
+      "read": 1,
+      "report": 0,
+      "role": "PI Document Reviewer",
+      "share": 0,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 0,
+      "email": 0,
+      "export": 0,
+      "print": 0,
+      "read": 1,
+      "report": 0,
+      "role": "PI Document Approver",
+      "share": 0,
+      "write": 1
+    }
+  ],
+  "row_format": "Dynamic",
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "title_field": "document_title",
+  "track_changes": 1
+}

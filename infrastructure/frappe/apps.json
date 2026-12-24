@@ -22,5 +22,9 @@
   {
     "url": "https://github.com/frappe/insights",
     "branch": "pi-92b117a039cf0fbb075f3c39661140f4d83474dc"
+  },
+  {
+    "url": "https://github.com/frappe/wiki",
+    "branch": "pi-4ddc7dc06fcc4585eb293f5d3a5932abe43ab35c"
   }
 ]
