@@ -71,6 +71,16 @@
       "requires": [
         "frappe"
       ]
+    },
+    {
+      "name": "wiki",
+      "url": "https://github.com/frappe/wiki",
+      "ref": "v3.7.0",
+      "version": "3.7.0",
+      "sha": "4ddc7dc06fcc4585eb293f5d3a5932abe43ab35c",
+      "requires": [
+        "frappe"
+      ]
     }
   ],
   "localApps": [

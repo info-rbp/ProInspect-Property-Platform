@@ -1,6 +1,7 @@
 """Install/migration seed helpers. All feature flags remain disabled."""
 from __future__ import annotations
 
+from proinspect_connect.core.document_control import DOCUMENT_ROLES
 from proinspect_connect.core.feature_flags import DEFAULT_FEATURE_FLAGS
 
 
@@ -19,5 +20,17 @@ def ensure_default_flags() -> int:
                 "description": entry["description"],
             })
             doc.insert(ignore_permissions=True)
+            created += 1
+    return created
+
+
+def ensure_document_roles() -> int:
+    """Create the controlled-document roles. Roles grant no access until assigned to users."""
+    import frappe
+
+    created = 0
+    for role in DOCUMENT_ROLES:
+        if not frappe.db.exists("Role", role):
+            frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": 1}).insert(ignore_permissions=True)
             created += 1
     return created
