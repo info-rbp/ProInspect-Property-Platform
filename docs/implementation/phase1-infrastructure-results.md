@@ -11,7 +11,7 @@ The current site remains on the historical image. Inspection found six running a
 | Files relative to the repository root | Change |
 | --- | --- |
 | `infrastructure/frappe/Containerfile`, `infrastructure/frappe/apps.json` | Modified build inputs and runtime image |
-| `infrastructure/frappe/sources.lock.json`, `infrastructure/frappe/python.lock`, `infrastructure/frappe/lock.py` | Added candidate metadata, 223 observed ARM64 distributions, audit and compilation gates |
+| `infrastructure/frappe/sources.lock.json`, `infrastructure/frappe/python.lock`, `infrastructure/frappe/lock.py` | Added candidate metadata, 269 observed ARM64 distributions, audit and compilation gates |
 | `infrastructure/frappe/phase1.py`, `infrastructure/frappe/test_phase1.py` | Added Flow supervisor guard, site probes and offline regression tests |
 | `infrastructure/frappe/patches/fix_helpdesk_email_import.py`, `infrastructure/frappe/patches/fix_helpdesk_tag_color.py` | Modified repeat and source-drift checks |
 | `infrastructure/frappe/README.md`, `infrastructure/frappe/compatibility.md` | Updated references and compatibility register |

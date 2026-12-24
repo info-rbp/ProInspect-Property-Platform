@@ -12,7 +12,7 @@ Baseline record date: 2026-12-24 (register created in PR A; expanded acceptance 
 | Publisher verified | Passed | frappe org / local rep |
 | Licence reviewed | Passed (obligations recorded pending legal) | [LICENSING_REGISTER.md](LICENSING_REGISTER.md) |
 | Compatibility verified | Passed | Baseline run `51263508606`; candidate run `51368081182` |
-| Dependency lock verified | Passed | `lock.py audit`; python.lock 223 baseline pins |
+| Dependency lock verified | Passed | `lock.py audit`; python.lock 269 pins |
 | Image build passed | Passed | Historical run `51263508606`; candidate run `51368081182` |
 | Clean site installation passed | Passed | Run `51368081182` disposable site (all apps + proinspect_connect) |
 | Migration passed | Passed | Run `51368081182` |

@@ -36,10 +36,17 @@ From [sources.lock.json](../../infrastructure/frappe/sources.lock.json) (candida
 | telephony | `develop` (pinned by SHA) | 0.0.1 | `ce3eed5283b4145c4d9fd9e79f3fc24aff0a5896` | frappe |
 | helpdesk | `v16.3.0` | 16.3.0 | `937f42f453c59e0ab4267360a50b687f6d5b3f45` | frappe, telephony |
 | insights | `v3.52.2` | 3.52.2 | `92b117a039cf0fbb075f3c39661140f4d83474dc` | frappe |
+| wiki | `v3.7.0` | 3.7.0 | `4ddc7dc06fcc4585eb293f5d3a5932abe43ab35c` | frappe |
+| payments | `v16.0.2` | 16.0.2 | `b51f7a9887e1182d114598f0b8ab3ff06150ca0e` | frappe |
+| lms | `v16.8.0` | 16.8.0 | `85fd526caa8283a18e4a7cf3a2115dba1a88d243` | frappe, payments |
+| erpnext_australian_localisation | `v16.3.4` | 16.3.4 | `fe3c72b747fdca96dd873bc9105fe7c63eaebe97` | erpnext |
+| builder | `v1.40.1` | 1.40.1 | `1ecc0a51c50efa68fd5d5c8a2cba5d903f927d30` | frappe |
 | frappe-flow | Frappe `flow/harness` subtree | 0.1.31 | same as frappe commit | frappe, redis-queue, procps |
 
 - `frappe_docker` build checkout pin: `fb59606e4559f37d12cea0e140e149550b2f7d5e` in `frappe-docker-revision.txt`.
-- Python distributions: [python.lock](../../infrastructure/frappe/python.lock) contains **223** observed ARM64 distributions, including app constraints and `frappe-flow==0.1.31`. `python3 infrastructure/frappe/lock.py audit` passed; 8 regression tests in `test_phase1.py` passed.
+- Python distributions: [python.lock](../../infrastructure/frappe/python.lock) contains **269** observed ARM64 distributions, including app constraints and `frappe-flow==0.1.31`. `python3 infrastructure/frappe/lock.py audit` passed; 8 regression tests in `test_phase1.py` passed.
+- Lock URL rule: app repository URLs may use any valid GitHub owner; the repository name must PEP 503-normalize to the app identifier (e.g. `https://github.com/Arus-Info/ERPNext-Australian-Localisation` for `erpnext_australian_localisation`, `https://github.com/frappe/builder` for `builder`). This relaxation applies only to verified organisation-published repositories; Frappe-org apps still use `github.com/frappe/<name>`.
+- Shared pin changes: `duckdb` re-pinned 1.4.5 → 1.4.3 (Builder `duckdb==1.4.3`; Frappe/Insights allow `duckdb~=1.4.3`).
 - Python pins are version pins without artifact hashes; upstream apt indexes/procps, JavaScript tooling and optional/generated downloads are not claimed bit-reproducible. See risk register.
 - Container/runtime base: `procps` installed permanently; observed runtime UID/GID 1000/0 recorded in infrastructure evidence.
 

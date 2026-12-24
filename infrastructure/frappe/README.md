@@ -21,7 +21,7 @@ Version-controlled inputs for the historical verified Frappe image, the candidat
 - `Containerfile` — layered candidate image; final stage installs `procps` permanently and returns to `frappe` (observed UID/GID 1000/0).
 - `apps.json` — candidate app manifest.
 - `frappe-docker-revision.txt` — upstream `frappe_docker` checkout pin `fb59606e4559f37d12cea0e140e149550b2f7d5e`.
-- `sources.lock.json`, `python.lock`, `lock.py` — exact upstream source locks and `localApps` manifest, 223 observed ARM64 Python distributions (version pins without artifact hashes), 8 offline tests, lock audit. Run `python3 lock.py audit` and `python3 test_phase1.py`.
+- `sources.lock.json`, `python.lock`, `lock.py` — exact upstream source locks and `localApps` manifest, 269 observed ARM64 Python distributions (version pins without artifact hashes), 8 offline tests, lock audit. Run `python3 lock.py audit` and `python3 test_phase1.py`.
 - `phase1.py`, `test_phase1.py` — Flow lifecycle supervisor (`serve`, socket/PID ownership guards, flock, refuse live listener, no signalling recorded PID), probes and offline regression tests.
 - `patches/` — Helpdesk email/Tag compatibility corrections; review both on every update, see [compatibility.md](compatibility.md).
 - `verified-build.json` — immutable historical image evidence (image digest, source commit, workflow run, historical checks); **never edit it to describe an untested candidate**.

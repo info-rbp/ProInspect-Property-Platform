@@ -24,7 +24,7 @@ Observed on 2026-12-23 via public GitHub repository metadata (license API) and d
 | Mailpit | pinned digest from `axllent/mailpit:latest` mapping | github.com/axllent/mailpit | MIT | Recorded |
 | cloudflared | pinned digest from `cloudflare/cloudflared:latest` mapping | github.com/cloudflare/cloudflared | Apache-2.0 | Recorded; review Cloudflare terms separately |
 | Node/npm tooling (root/core) | lockfile pins including `cf` 1.3.0, Vite 8.4.5, Cloudflare Vite plugin 2.0.1 | npm registry | Individual dependency licences not enumerated here | Review licence inventory before distribution |
-| Python distributions | 223 observed ARM64 pins in `python.lock` | PyPI/upstreams | Individual licences not enumerated here | Review licence inventory before distribution |
+| Python distributions | 269 observed ARM64 pins in `python.lock` | PyPI/upstreams | Individual licences not enumerated here | Review licence inventory before distribution |
 | GitHub Actions | pinned SHAs (`checkout`, `setup-node`, `upload-artifact`) | github.com/actions | Individual dependency licences not audited here | Review before workflow changes |
 
 ## Open licensing obligations
