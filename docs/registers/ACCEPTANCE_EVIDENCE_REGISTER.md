@@ -1,5 +1,7 @@
 # Acceptance evidence register
 
+> **Reconciliation note (2026-12-24):** The body below preserves the historical 2026-12-23 closeout snapshot. Later evidence supersedes its stale statements: GitHub environments `frappe-accepted`/`frappe-approved` are configured and verified (OB-01 closed by configuration); candidate run `51368081182` built and published immutable digest `sha256:2e9511aaefcba882118590bb29039d0427a679402805c97452e9f3e8ab6527f9` with successful disposable-site acceptance; Cloudflare deployment runs `51481479869` and `51482857508` succeeded; Workers Builds disconnection was verified (OB-21 closed); active Worker version `715f44f6-4d16-40c9-89f6-d25bf8e61342`; all 12 hosts verified. Expanded application acceptance is recorded in [APPLICATION_ACCEPTANCE_REGISTER.md](APPLICATION_ACCEPTANCE_REGISTER.md) and [phase1-application-expansion-results.md](../implementation/phase1-application-expansion-results.md). Historical rows below are not retroactively rewritten.
+
 Phase 1 closeout evidence recorded 2026-12-23 on branch `phase1/infrastructure-consolidation` (uncommitted candidate on `26798cb`). This register records only what was actually executed or observed. Historical evidence recorded before this closeout is labelled as historical and was not re-executed. Detailed generated matrix: [phase1-acceptance-report.md](../implementation/phase1-acceptance-report.md). Narrative: [phase1-closeout-results.md](../implementation/phase1-closeout-results.md). The [independent review](../implementation/phase1-independent-review.md) records later audit corrections (including `proinspect_connect` candidate inclusion and the 8-test phase1 suite); the generated acceptance report and historical closeout files are preserved as the earlier snapshot, not retroactively rewritten as runtime acceptance.
 
 ## Evidence status legend
@@ -75,11 +77,12 @@ Recorded in [phase1-cloudflare-deployment-results.md](../implementation/phase1-c
 | --- | --- | --- |
 | `npm test` (Node v24.14.1; pinned Node 22 not verified locally) | 41/41 passing | Executed locally |
 | `npm run build:apps`, `npm run build`, `npm run deploy:check` (synthetic variables) | Passing | Executed locally |
-| Cloudflare deployment | Run `51481479869` on `44d4885` succeeded; Worker version `ce4affc7-d86e-41fc-b039-cc5b115346a4`; earlier manual version `e841f061` | Passed (automated workflow, post-deploy verifier passed) |
+| Cloudflare deployment | Runs `51481479869` (`44d4885`, version `ce4affc7`) and `51482857508` (`49171e7`) succeeded; active version `715f44f6-4d16-40c9-89f6-d25bf8e61342` (deployment `eb0fe3a0…`, 2026-12-24T01:32:14Z; provenance `655f22a` via final Workers Builds run before disconnection). Workers Builds disconnected: trigger list empty, trigger deleted `2026-12-24T01:38:37Z` (OB-21 closed). | Passed (automated workflow + Cloudflare API + live checks 2026-12-24) |
 | D1 export and R2 copy (OB-10) | Export sha256 `95949ad6…0e24`; R2 copy md5 verified; local SQLite restore `ok` | Passed (D1 scope; live restore not executed) |
 | Deploy workflow `worker-deploy.yml` | `actionlint` passes; secret and variables set; run `51481479869` succeeded | Passed (OB-18 closed) |
 | GitHub protection (OB-19) | `main` required checks and no force-push/deletion; Frappe environments created, owner reviewer, `main` only; PR approval not required (owner decision) | Applied 2026-12-23 |
-| Remote Worker and hostname checks | Health/shell 200 on 12 hosts; API session 401, CORS, 404/405 and security headers verified; API, 8 application shells and 3 non-API service hostnames (404, no shell) checked by `scripts/verify-deployment.mjs` | Passed |
+| Remote Worker and hostname checks | Health/shell 200 on 12 hosts; API session 401, CORS, 404/405 and security headers verified; API, 8 application shells and 3 non-API service hostnames (404, no shell) checked by `scripts/verify-deployment.mjs`; re-verified 2026-12-24 health/features and 8 portal shells 200 | Passed |
+| Expanded Frappe candidate (2026-12-24+) | Batch/combined remote ARM64 builds, disposable acceptance, immutable publication and application acceptance details | See [APPLICATION_ACCEPTANCE_REGISTER.md](APPLICATION_ACCEPTANCE_REGISTER.md) and [phase1-application-expansion-results.md](../implementation/phase1-application-expansion-results.md) |
 
 ## Historical baseline evidence (from input/record, not re-executed here)
 

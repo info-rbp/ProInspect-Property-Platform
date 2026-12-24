@@ -1,6 +1,6 @@
 # Release controls
 
-Status: candidate controls authored and statically validated; no release, remote build, registry push or promotion was executed during the 2026-12-23 closeout. GitHub protected environment configuration is an external prerequisite and was not changed.
+Status: candidate controls operational and evidenced. Run `51368081182` built and published the immutable candidate `sha-efa21af42bc046364bca6107866f27cbb35bf2e0` after disposable acceptance; accepted/approved protected environments are configured and verified (OB-01 closed by configuration), and promotion to `16-dev` remains a separate manual protected action (OB-20 deferred). Expanded application batches use the same channels; evaluation builds use a separate non-publishing workflow.
 
 ## Channels
 
@@ -10,7 +10,7 @@ Status: candidate controls authored and statically validated; no release, remote
 | `accept` | Manual `workflow_dispatch channel=accept` with `digest` input | GitHub environment `frappe-accepted` | Verify immutable digest exists in GHCR and record acceptance evidence. No build, push or tag update. |
 | `approve` | Manual `workflow_dispatch channel=approve` with `digest` input | GitHub environment `frappe-approved` | Verify digest exists and promote it to `16-dev` via `docker buildx imagetools create` without rebuilding |
 
-Merging the Cloudflare implementation branch to `main` touches Frappe build inputs (`services/frappe/proinspect_connect` and the build lock), so the `candidate` job will run on merge. It publishes only an immutable `sha-<commit>` tag and never updates `16-dev`. Promotion, approval and cutover remain separate manual actions and were not executed. Worker deployment is handled by `.github/workflows/worker-deploy.yml` (main only, protected environment `cloudflare-development`; secret set; run `51481479869` succeeded). A Cloudflare Workers Builds Git connection is still active and must be disconnected by the owner (OB-21). Until it is, it can deploy `main` in parallel with the workflow.
+Merging changes to Frappe build inputs to `main` triggers the `candidate` job, which builds, runs disposable acceptance and publishes only an immutable `sha-<commit>` tag; it never updates `16-dev`. Historical candidate run `51368081182` on `efa21af4…` recorded digest `sha256:2e9511aaefcba882118590bb29039d0427a679402805c97452e9f3e8ab6527f9` and is preserved unchanged. Promotion, approval and cutover remain separate protected/owner actions and were not executed. Worker deployment is handled by `.github/workflows/worker-deploy.yml` (main only, protected environment `cloudflare-development`; secret set; runs `51481479869` and `51482857508` succeeded). Worker deployment concurrency is protected by group `worker-deploy-development`; Frappe candidate/accept/approve jobs share concurrency group `proinspect-frappe-release`. The Workers Builds connection was verified disconnected on 2026-12-24 (OB-21 closed; trigger deleted `01:38:37Z`). Evaluation builds use `.github/workflows/evaluate-frappe.yml` with no registry publication and no accepted-channel access.
 
 The candidate job never updates `16-dev`. The approval job never builds an image. Both manual channels validate the `sha256:<64 hex>` input format and verify the digest with `imagetools inspect` before recording evidence.
 

@@ -1,12 +1,12 @@
 # Phase 1 final acceptance
 
-Evidence date: 2026-12-23 (UTC). Scope: operational close-out of the Phase 1 technical foundation on the single development environment. This record does **not** claim business-feature acceptance, Frappe promotion or existing-site cutover. No secret values, tokens or customer data are recorded here.
+Evidence date: 2026-12-23 (UTC); **reconciled/reissued 2026-12-24** with expanded Phase 1 application evidence. Scope: operational close-out of the Phase 1 technical foundation on the single development environment. This record does **not** claim business-feature acceptance, Frappe promotion or existing-site cutover. Expanded applications are recorded in [phase1-application-expansion-results.md](phase1-application-expansion-results.md). No secret values, tokens or customer data are recorded here.
 
 ## Accepted scope
 
 | Item | Evidence |
 | --- | --- |
-| Core API Worker `proinspect-property-platform` | Live (version `e841f061`). `/api/v1/health` returns `ok`; `/api/v1/features` returns `businessFeatures`, `documentStorage`, `integrationWebhooks` all `false`. |
+| Core API Worker `proinspect-property-platform` | Live at version `715f44f6-4d16-40c9-89f6-d25bf8e61342` (active deployment `eb0fe3a0…`, `2026-12-24T01:32:14Z`, source commit `655f22a`). `/api/v1/health` returns `ok`; `/api/v1/features` returns `businessFeatures`, `documentStorage`, `integrationWebhooks` all `false` (verified live 2026-12-24). Historical versions `e841f061`/`ce4affc7`/`b1dab9b4` retained as history. |
 | Eight disabled application shells | Shells served on the registered hostnames; no business features enabled. |
 | Hostnames | Twelve development hostnames serve the expected shell or health response (see [phase1-cloudflare-deployment-results.md](phase1-cloudflare-deployment-results.md)). |
 | D1 foundation | Migration `0001_platform_foundation` applied; schema matches `database/migrations/0001_platform_foundation.sql`. |
@@ -30,9 +30,9 @@ Restore was verified only in local SQLite and CI. A restore into the live D1 dat
 - Workflow `.github/workflows/worker-deploy.yml` is the single automated deployment mechanism. It runs on `main` for deployable changes or manually. It runs `npm test`, the builds, `deploy:check`, `npm run deploy` with `--no-provision`, and live health, features and security-header checks.
 - It uses the protected GitHub environment `cloudflare-development` (branch policy `main`). Variables are set: `CLOUDFLARE_ACCOUNT_ID`, `PROINSPECT_D1_DATABASE_ID`, `PROINSPECT_D1_DATABASE_NAME`, `PROINSPECT_R2_BUCKET_NAME`. The live `DOCUMENTS` binding was confirmed to use `proinspect-property-platform-private`.
 - `actionlint` passes on all workflows.
-- **Verified:** environment secret `CLOUDFLARE_API_TOKEN` is set (scoped to Workers Scripts edit, D1 edit on `proinspect-property-platform-db`, R2 on `proinspect-property-platform-private`). Deploy run `51481479869` succeeded on `44d4885`; Worker version `ce4affc7-d86e-41fc-b039-cc5b115346a4`. `scripts/verify-deployment.mjs` (read-only, registry-driven) passed live. No D1 or R2 resource was created.
-- **Open (OB-21):** a Workers Builds check run for `proinspect-property-platform` also succeeded on `44d4885` (version `4c6cf44d-9f2b-4027-b12b-3defc52e05d3`). The Git build connection must be disconnected by the owner in the Cloudflare dashboard so that GitHub Actions is the only deploy path.
-- The `cf` CLI login path is not used. The deployment token replaces it.
+- **Verified:** environment secret `CLOUDFLARE_API_TOKEN` is set (scoped to Workers Scripts edit, D1 edit on `proinspect-property-platform-db`, R2 on `proinspect-property-platform-private`). Deploy runs `51481479869` (`44d4885`, version `ce4affc7`) and `51482857508` (`49171e7`) succeeded. `scripts/verify-deployment.mjs` (read-only, registry-driven) passed live. No D1 or R2 resource was created.
+- **Closed (OB-21):** Workers Builds disconnection was verified via Cloudflare API on 2026-12-24: the workers build trigger list is empty, trigger `35c72e7e-76bf-43bc-be63-ec3be40f9e9e` has `deleted_on = 2026-12-24T01:38:37.148Z`, and the last Workers Build (`9b690ebb-…`) completed at 01:32:22Z on `655f22a` before disconnection. Active version `715f44f6-4d16-40c9-89f6-d25bf8e61342` was created by that final Workers Build (01:32:13Z; deployment 01:32:14Z); D1/R2 bindings remain intact. GitHub Actions is now the sole automated deployment path. See [Cloudflare deployment results](phase1-cloudflare-deployment-results.md).
+- The `cf` CLI login path is not used locally. The deployment token replaces it.
 
 ## Admin status interface
 
@@ -49,10 +49,12 @@ Restore was verified only in local SQLite and CI. A restore into the live D1 dat
 
 | ID | Status |
 | --- | --- |
-| Workers Builds Git connection (OB-21) | Open: owner must disconnect it in the Cloudflare dashboard. |
+| Workers Builds Git connection (OB-21) | Closed 2026-12-24: Cloudflare API verified trigger deletion (`01:38:37Z`) and empty trigger list. |
 | Protected admin status page (OB-04) | Blocked until Keycloak authentication is verified. |
 | Promotion of the Frappe candidate to `16-dev` (OB-20, OB-08) | Deferred pending owner approval. |
-| Frappe runtime and site acceptance (OB-02, OB-03, OB-05 to OB-09) | Open; out of scope for this close-out. |
+| Expanded approved application candidate acceptance (OB-22) | Tracked in [phase1-application-expansion-results.md](phase1-application-expansion-results.md) and [APPLICATION_ACCEPTANCE_REGISTER.md](../registers/APPLICATION_ACCEPTANCE_REGISTER.md). |
+| Persistent Frappe runtime/hosting, Keycloak, Documenso (OB-03, OB-04, OB-05, OB-08, OB-11, OB-17) | Open/deferred; disposable CI acceptance does not establish persistent availability. |
+| Application-specific blockers (OB-23 to OB-34) | See [OPEN_BLOCKERS_REGISTER.md](../registers/OPEN_BLOCKERS_REGISTER.md). |
 
 ## Not executed
 
