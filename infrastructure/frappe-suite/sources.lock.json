@@ -1,0 +1,14 @@
+{
+  "frappe": {"url":"https://github.com/frappe/frappe.git","sha":"1e59ebb8121933131de8bea83d58e8e6c80ac43b","version":"16.68.0"},
+  "suite_framework": {"url":"https://github.com/frappe/frappe.git","sha":"dfe765d8226edb9210fb532b182617d4d8e08d8a","version":"17.0.0-dev","reason":"Suite imports frappe.storage.url, absent from v16.68.0; development candidate only"},
+  "suite": {"url":"https://github.com/frappe/suite.git","sha":"ed8b1a798107d3e2feabd1eba975cbf9887fd0e7","version":"0.1.0","submodules":{"flock":"1fb2d4158dc50a88a8529208828b98f2280d4083","frappe-ui":"4fede41aec287fe629d8d3d2041d06b9dbce1046"}},
+  "mailroom": {"url":"https://github.com/frappe/mailroom.git","sha":"379426b6d21d7d3a4ac55f54b4f048ae8416ec5b"},
+  "insights": {"url":"https://github.com/frappe/insights.git","sha":"92b117a039cf0fbb075f3c39661140f4d83474dc","version":"3.52.2"},
+  "frappe_docker": {"url":"https://github.com/frappe/frappe_docker.git","sha":"fb59606e4559f37d12cea0e140e149550b2f7d5e"},
+  "suite_boto3_constraint":"~=1.43.29",
+  "pnpm":"12.10.1",
+  "suite_production_frappe_ui":"7847ec1cdf01ad30f06e67edc1f33bd66399f742",
+  "stalwart_version":"v1.3.2",
+  "stalwart_image":"stalwartlabs/stalwart@sha256:387e8b7a1ff8b51356c67b7f9df2e4832d6f9015ed17237324a5d0207619028a",
+  "python_lock_status":"resolve separately for each image; retain emitted constraints and installed distribution evidence, then commit accepted lock before persistent deployment"
+}

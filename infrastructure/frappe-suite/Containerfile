@@ -1,0 +1,71 @@
+# syntax=docker/dockerfile:1
+FROM frappe/build@sha256:4532d5555aaca3bf2278bed13eacb91253321ae710ee15faebf9774b243769eb AS builder
+ARG ROLE=suite
+USER frappe
+COPY --chown=frappe:0 upstream /tmp/upstream
+COPY sources.lock.json /tmp/sources.lock.json
+RUN test "$ROLE" = suite || test "$ROLE" = mailroom
+RUN framework_sha="$(git -C /tmp/upstream/frappe rev-parse HEAD)"; \
+    bench init --frappe-path=/tmp/upstream/frappe \
+      --frappe-branch="pi-$framework_sha" \
+      --skip-assets --no-procfile --no-backups --skip-redis-config-generation \
+      /home/frappe/frappe-bench
+WORKDIR /home/frappe/frappe-bench
+# Resolve independently. Never import the shared candidate's Python lock.
+# Install the full resolution, including Frappe's pinned local editable Flow harness.
+# Normalize uv's relative harness path against the actual Frappe checkout.
+# Constrain its exact upstream version alongside all other named dependencies.
+RUN set -eu; \
+    if [ "$ROLE" = suite ]; then apps="suite"; else apps="insights mailroom"; fi; \
+    for app in $apps; do cp -a "/tmp/upstream/$app" "apps/$app"; done; \
+    printf '%s\n' frappe $apps > sites/apps.txt; \
+    if [ "$ROLE" = suite ]; then specs="apps/frappe/pyproject.toml apps/suite/pyproject.toml"; \
+    else specs="apps/frappe/pyproject.toml apps/insights/pyproject.toml apps/mailroom/pyproject.toml"; fi; \
+    uv pip compile --python env/bin/python $specs -o /tmp/suite-python-resolved.txt; \
+    test -f apps/frappe/flow/harness/pyproject.toml; \
+    grep -Fx -- '-e flow/harness' /tmp/suite-python-resolved.txt >/dev/null; \
+    sed 's|^-e flow/harness$|-e apps/frappe/flow/harness|' /tmp/suite-python-resolved.txt > /tmp/suite-python-install.txt; \
+    uv pip install --python env/bin/python -r /tmp/suite-python-install.txt; \
+    sed 's|^-e flow/harness$|frappe-flow==0.1.31|' /tmp/suite-python-resolved.txt > /tmp/suite-python-constraints.txt; \
+    for app in $apps; do UV_CONSTRAINT=/tmp/suite-python-constraints.txt PIP_CONSTRAINT=/tmp/suite-python-constraints.txt \
+      uv pip install --python env/bin/python -e "apps/$app"; done; \
+    uv pip check --python env/bin/python; \
+    uv pip freeze --python env/bin/python > /tmp/suite-python-installed.txt
+# Use Suite's frozen package graph for production assets. The local UI checkout
+# has a different revision and is an optional Vite alias intended for development.
+# Preserve and restore that exact checkout after the build.
+RUN set -eu; \
+    if [ "$ROLE" = suite ]; then \
+      cd apps/suite; corepack pnpm@12.10.1 install --frozen-lockfile; \
+      test "$(corepack pnpm@12.10.1 --version)" = 12.10.1; \
+      test -f node_modules/frappe-ui/package.json; \
+      test -f frappe-ui/src/index.ts; \
+      mv frappe-ui /tmp/suite-frappe-ui-checkout; \
+      corepack pnpm@12.10.1 build; cd ../..; \
+      for app in writer sheets slides draw; do test -s "apps/suite/suite/$app/content/dist/checker.cjs"; done; \
+      bench build --app suite; \
+      mv /tmp/suite-frappe-ui-checkout apps/suite/frappe-ui; \
+    else \
+      for app in insights mailroom; do if [ -f "apps/$app/package.json" ]; then (cd "apps/$app" && yarn install --frozen-lockfile); bench build --app "$app"; fi; done; \
+    fi; \
+    bench build --app frappe
+RUN echo '{}' > sites/common_site_config.json && chmod -R g=u /home/frappe/frappe-bench
+FROM frappe/base@sha256:31fc5c7c4d8bb175d70594d83e395ea2d549546cf5f07887a53c0e67cf17ec08 AS backend
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends openssh-client ffmpeg && rm -rf /var/lib/apt/lists/*
+COPY --from=builder --chown=frappe:0 /home/frappe/frappe-bench /home/frappe/frappe-bench
+COPY --from=builder /tmp/suite-python-resolved.txt /opt/suite-python-resolved.txt
+COPY --from=builder /tmp/suite-python-installed.txt /opt/suite-python-installed.txt
+COPY sources.lock.json /opt/suite-sources.lock.json
+COPY docker/resources/core/nginx/nginx-template.conf /templates/nginx/frappe.conf.template
+COPY --chmod=755 docker/resources/core/nginx/nginx-entrypoint.sh /usr/local/bin/nginx-entrypoint.sh
+COPY docker/resources/core/nginx/security_headers.conf /etc/nginx/snippets/security_headers.conf
+COPY --chmod=755 docker/resources/core/main-entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY docker/resources/core/check-backend.js /usr/local/lib/check-backend.js
+COPY --chmod=755 docker/resources/core/start.sh /usr/local/bin/start.sh
+USER frappe
+WORKDIR /home/frappe/frappe-bench
+RUN cp -r sites/assets assets && rm -rf sites/assets
+VOLUME ["/home/frappe/frappe-bench/sites","/home/frappe/frappe-bench/logs"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["start.sh"]
