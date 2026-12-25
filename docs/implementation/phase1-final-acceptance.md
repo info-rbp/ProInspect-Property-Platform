@@ -1,5 +1,7 @@
 # Phase 1 final acceptance
 
+**Updated owner direction (25 December):** [revised scope](phase1-owner-revised-scope.md) approves four additional app installations; comprehensive workflow testing deferred to dedicated stage and persistent hosting remains deferred. The historical candidate remains verified, but revised installation evidence and protected release are separate.
+
 Evidence date: 2026-12-23 (UTC); **reconciled/reissued 2026-12-25** with expanded Phase 1 application evidence. Scope: operational close-out of the Phase 1 technical foundation on the single development environment. This record does **not** claim business-feature acceptance, Frappe promotion or existing-site cutover. Expanded applications are recorded in [phase1-application-expansion-results.md](phase1-application-expansion-results.md). No secret values, tokens or customer data are recorded here.
 
 ## Accepted scope

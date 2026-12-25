@@ -18,6 +18,9 @@ from proinspect_connect.core.document_control import (
     require_snapshot,
     plan_supersession,
     validate_new_record,
+    validate_specification_id,
+    validate_specification_family,
+    validate_server_fields,
     validate_update,
 )
 
@@ -33,7 +36,9 @@ class PIControlledDocument(Document):
 
     def _validate_rules(self):
         after = self.as_dict()
-        roles = frappe.get_roles(frappe.session.user)
+        actor = frappe.session.user
+        roles = frappe.get_roles(actor)
+        configured_owner = frappe.conf.get("proinspect_single_owner_approver")
         self._transition = None
         self._supersedes = []
 
@@ -43,20 +48,28 @@ class PIControlledDocument(Document):
         if duplicate:
             raise DocumentControlError("This document ID and version already exist.")
 
+        validate_specification_id(after)
+        related = frappe.get_all(DOCTYPE, filters={"document_id": self.document_id, "name": ["!=", self.name or ""]},
+                                 fields=["document_id", "specification_id"])
+        if self.specification_id:
+            related += frappe.get_all(DOCTYPE, filters={"specification_id": self.specification_id,
+                                                        "name": ["!=", self.name or ""]},
+                                      fields=["document_id", "specification_id"])
+        validate_specification_family(after, related)
         before = None if self.is_new() else self.get_doc_before_save()
         if before is None:
-            validate_new_record(after)
-            if self.approved_snapshot or self.content_sha256:
-                raise DocumentControlError("Snapshot fields are server-managed.")
+            validate_new_record(after, configured_owner, actor, roles)
+            validate_server_fields({}, after)
         else:
             before_dict = before.as_dict()
             validate_update(before_dict, after)
-            if before.approved_snapshot != self.approved_snapshot or before.content_sha256 != self.content_sha256:
-                raise DocumentControlError("Snapshot fields are server-managed.")
+            validate_server_fields(before_dict, after)
+            if before.document_owner != self.document_owner or before.approver != self.approver:
+                raise DocumentControlError("Document owner and designated approver are immutable for a revision.")
             if before.status != self.status:
                 # Authority is checked against the stored document owner, not any edited owner value.
                 record = {**after, "status": before.status, "document_owner": before.document_owner}
-                authorise_transition(record, self.status, frappe.session.user, roles)
+                authorise_transition(record, self.status, actor, roles, configured_owner)
                 self._transition = (before.status, self.status)
                 if self.status == APPROVED:
                     # Wiki 3 uses Wiki Document; legacy Wiki Page is deprecated.
@@ -65,16 +78,20 @@ class PIControlledDocument(Document):
                     snapshot = frappe.get_doc({
                         "doctype": "PI Specification Snapshot", "document_id": self.document_id,
                         "version": self.version, "wiki_page_ref": page.name,
+                        "specification_id": self.specification_id,
                         "content_sha256": digest, "content": page.content,
                     }).insert(ignore_permissions=True)
                     self.approved_snapshot = snapshot.name
                     self.content_sha256 = digest
-                    self.approved_by = frappe.session.user
+                    self.approved_by = actor
+                    self.approval_mode = "Single Owner" if actor == self.document_owner else "Independent"
                     self.approved_at = now_datetime()
                 elif before.status == APPROVED and self.status == DRAFT:
                     self.approved_by = None
                     self.approved_at = None
                     self.approval_evidence_ref = None
+                    self.approval_reason = None
+                    self.approval_mode = None
                     self.approved_snapshot = None
                     self.content_sha256 = None
 
@@ -125,6 +142,10 @@ class PIControlledDocument(Document):
             "metadata_json": json.dumps(redact({
                 "document_id": self.document_id,
                 "version": self.version,
+                "specification_id": self.specification_id,
+                "approval_mode": self.approval_mode,
+                "approval_evidence_ref": self.approval_evidence_ref,
+                "approval_reason": self.approval_reason,
                 "from_status": previous,
                 "to_status": target,
                 "superseded": self._supersedes,

@@ -7,6 +7,7 @@
   "engine": "InnoDB",
   "field_order": [
     "document_id",
+    "specification_id",
     "version",
     "wiki_page_ref",
     "content_sha256",
@@ -18,6 +19,13 @@
       "fieldtype": "Data",
       "label": "Document ID",
       "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "specification_id",
+      "fieldtype": "Data",
+      "label": "Specification ID",
+      "description": "Stable business reference SOT-<3 digits> for Source of Truth documents.",
       "read_only": 1
     },
     {
