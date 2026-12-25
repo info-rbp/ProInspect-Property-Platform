@@ -3,7 +3,7 @@
 Statuses follow the Draft -> Under Review -> Approved -> Published -> Superseded/Archived
 workflow. Only a Published, non-superseded revision is authoritative. Approved content
 is locked; any change requires a new revision. Separation of duties: the document owner
-cannot approve or publish their own revision.
+cannot approve or publish their own revision except for the expressly configured single owner.
 """
 from __future__ import annotations
 
@@ -52,6 +52,7 @@ CATEGORIES: dict[str, str] = {
 }
 
 DOCUMENT_ID_PATTERN = re.compile(r"^PI-(0[1-9]|10)-[0-9]{4}$")
+SPECIFICATION_ID_PATTERN = re.compile(r"^SOT-[0-9]{3}$")
 _EVIDENCE_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/#-]{2,199}$")
 
 # Fields that define approved content. They are immutable once a revision is Approved or later.
@@ -59,9 +60,10 @@ CONTENT_FIELDS: tuple[str, ...] = (
     "document_title", "category", "document_owner", "approver", "effective_date", "review_date",
     "source_reference", "change_summary", "related_requirements", "implementation_phase",
     "access_class", "wiki_page_ref", "repository_ref", "approval_evidence_ref",
-    "approved_by", "approved_at", "approved_snapshot", "content_sha256",
+    "approved_by", "approved_at", "approved_snapshot", "content_sha256", "approval_reason", "approval_mode",
 )
-IDENTITY_FIELDS: tuple[str, ...] = ("document_id", "version")
+IDENTITY_FIELDS: tuple[str, ...] = ("document_id", "version", "specification_id")
+SERVER_FIELDS = ("approved_by", "approved_at", "approval_mode", "approved_snapshot", "content_sha256", "superseded_by")
 LOCKED_STATUSES: frozenset[str] = frozenset({APPROVED, PUBLISHED, SUPERSEDED, ARCHIVED})
 
 
@@ -76,7 +78,36 @@ def category_for(document_id: str) -> str:
     return CATEGORIES[match.group(1)]
 
 
-def validate_new_record(record: Mapping[str, Any]) -> None:
+def _single_owner(record, actor, roles, configured_owner):
+    return bool(configured_owner and actor == configured_owner == record.get("document_owner") == record.get("approver")
+                and actor not in ("Guest", "Administrator")
+                and AUTHOR_ROLE in roles and APPROVER_ROLE in roles and SPEC_READER_ROLE not in roles)
+
+
+def validate_specification_id(record):
+    spec = record.get("specification_id")
+    if spec and (not SPECIFICATION_ID_PATTERN.fullmatch(str(spec)) or not record["document_id"].startswith("PI-01-")):
+        raise DocumentControlError("Specification ID must match SOT-<3 digits> and belong to a Business Source of Truth document.")
+
+
+def validate_specification_family(record, related):
+    """One stable business identifier per PI document family; do not reuse an alias."""
+    spec = record.get("specification_id") or ""
+    for other in related:
+        other_spec = other.get("specification_id") or ""
+        if other.get("document_id") == record.get("document_id") and other_spec and other_spec != spec:
+            raise DocumentControlError("A document family must retain its specification ID.")
+        if spec and other_spec == spec and other.get("document_id") != record.get("document_id"):
+            raise DocumentControlError("Specification ID belongs to another document family.")
+
+
+def validate_server_fields(before, after):
+    for key in SERVER_FIELDS:
+        if (before.get(key) or None) != (after.get(key) or None):
+            raise DocumentControlError("Approval and snapshot fields are server-managed.")
+
+
+def validate_new_record(record: Mapping[str, Any], configured_owner=None, actor=None, roles=()) -> None:
     """Validate metadata for a new revision. Status must start at Draft."""
     document_id = str(record.get("document_id") or "")
     category_code = DOCUMENT_ID_PATTERN.fullmatch(document_id)
@@ -96,7 +127,8 @@ def validate_new_record(record: Mapping[str, Any]) -> None:
     for name in ("document_owner", "approver", "source_reference", "change_summary"):
         if not str(record.get(name) or "").strip():
             raise DocumentControlError(f"{name.replace('_', ' ').capitalize()} is required.")
-    if record.get("approver") and record.get("approver") == record.get("document_owner"):
+    validate_specification_id(record)
+    if record.get("approver") and record.get("approver") == record.get("document_owner") and not _single_owner(record, actor, roles, configured_owner):
         raise DocumentControlError("Approver must differ from the document owner.")
 
 
@@ -130,14 +162,17 @@ def _require_role(roles: Sequence[str], role: str, message: str) -> None:
 
 
 def authorise_transition(record: Mapping[str, Any], target: str, actor: str,
-                         roles: Sequence[str]) -> None:
+                         roles: Sequence[str], configured_owner=None) -> None:
     """Raise DocumentControlError unless actor may move the record to target status."""
     current = str(record.get("status") or DRAFT)
     if target not in STATUSES:
         raise DocumentControlError("Unknown status.")
     if target not in TRANSITIONS.get(current, frozenset()):
         raise DocumentControlError(f"Cannot move from {current} to {target}.")
+    if target in (APPROVED, PUBLISHED) and SPEC_READER_ROLE in roles:
+        raise DocumentControlError("Specification reader identities cannot approve or publish.")
     owner = record.get("document_owner")
+    single_owner = _single_owner(record, actor, roles, configured_owner)
     if target == UNDER_REVIEW:
         _require_role(roles, AUTHOR_ROLE, "Only document authors can submit for review.")
         if actor != owner:
@@ -152,17 +187,19 @@ def authorise_transition(record: Mapping[str, Any], target: str, actor: str,
             _require_role(roles, APPROVER_ROLE, "Only approvers can withdraw approval.")
     elif target == APPROVED:
         _require_role(roles, APPROVER_ROLE, "Only approvers can approve content.")
-        if actor == owner:
+        if actor == owner and not single_owner:
             raise DocumentControlError("Separation of duties: the owner cannot approve their own revision.")
+        if single_owner and not str(record.get("approval_reason") or "").strip():
+            raise DocumentControlError("Single-owner approval requires a recorded reason.")
         if not _EVIDENCE_PATTERN.fullmatch(str(record.get("approval_evidence_ref") or "")):
             raise DocumentControlError("Approval evidence reference is required.")
     elif target == PUBLISHED:
         _require_role(roles, APPROVER_ROLE, "Only approvers can publish content.")
-        if actor == owner:
+        if actor == owner and not (single_owner and record.get("approval_mode") == "Single Owner" and record.get("approved_by") == actor):
             raise DocumentControlError("Separation of duties: the owner cannot publish their own revision.")
         if not record.get("approved_by") or not record.get("approved_at"):
             raise DocumentControlError("Publication requires recorded approval.")
-        if record.get("approved_by") == owner:
+        if record.get("approved_by") == owner and not (single_owner and record.get("approval_mode") == "Single Owner"):
             raise DocumentControlError("Separation of duties: the owner cannot be the recorded approver.")
         if not record.get("effective_date"):
             raise DocumentControlError("Publication requires an effective date.")
@@ -182,8 +219,8 @@ def validate_update(before: Mapping[str, Any], after: Mapping[str, Any]) -> None
     if before.get("status") in LOCKED_STATUSES and changed:
         raise DocumentControlError(
             "Locked revisions cannot change content; create a new revision instead: " + ", ".join(changed))
-    if before.get("document_id") != after.get("document_id") or before.get("version") != after.get("version"):
-        raise DocumentControlError("Document ID and version are immutable.")
+    if any((before.get(k) or None) != (after.get(k) or None) for k in IDENTITY_FIELDS):
+        raise DocumentControlError("Document ID, specification ID and version are immutable.")
 
 
 def plan_supersession(new_record: Mapping[str, Any], existing: Sequence[Mapping[str, Any]]) -> list[str]:
@@ -216,6 +253,8 @@ def require_snapshot(record: Mapping[str, Any], snapshot: Mapping[str, Any]) -> 
     for key in ("document_id", "version", "wiki_page_ref"):
         if record.get(key) != snapshot.get(key):
             raise DocumentControlError("Approved content identity mismatch.")
+    if (record.get("specification_id") or "") != (snapshot.get("specification_id") or ""):
+        raise DocumentControlError("Approved specification ID mismatch.")
     if not record.get("approved_snapshot") or record.get("approved_snapshot") != snapshot.get("name"):
         raise DocumentControlError("Approved snapshot reference mismatch.")
     digest = content_digest(snapshot.get("content"))
@@ -229,7 +268,7 @@ def reader_authorised(user: str, roles: Sequence[str], scopes: Any, document_id:
         return False
     allowed = scopes.get(user)
     return (isinstance(allowed, list) and document_id in allowed
-            and bool(DOCUMENT_ID_PATTERN.fullmatch(document_id)))
+            and bool(DOCUMENT_ID_PATTERN.fullmatch(document_id) or SPECIFICATION_ID_PATTERN.fullmatch(document_id)))
 
 def require_current_spec(record: Mapping[str, Any], snapshot: Mapping[str, Any], today: str) -> str:
     if not is_authoritative(record.get("status"), record.get("superseded_by")):

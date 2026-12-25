@@ -145,6 +145,49 @@ class TransitionTests(unittest.TestCase):
             dc.authorise_transition(record, "Archived", "author@example.test", AUTHOR)
 
 
+class OwnerPolicyTests(unittest.TestCase):
+    def test_exact_owner_and_dedicated_roles_required(self):
+        owner = "owner@example.test"
+        roles = AUTHOR + APPROVER
+        record = new_record(document_owner=owner, approver=owner, approval_reason="Owner decision",
+                            approval_evidence_ref="OWNER-001")
+        dc.validate_new_record(record, owner, owner, roles)
+        reviewing = {**record, "status": dc.UNDER_REVIEW}
+        dc.authorise_transition(reviewing, dc.APPROVED, owner, roles, owner)
+        approved = {**record, "status": dc.APPROVED, "approved_by": owner,
+                    "approved_at": "2026-12-25 12:00:00", "effective_date": "2026-12-25",
+                    "wiki_page_ref": "wiki-name", "approval_mode": "Single Owner"}
+        dc.authorise_transition(approved, dc.PUBLISHED, owner, roles, owner)
+        for config, actor_roles in ((None, roles), ("someone@example.test", roles),
+                                    (owner, APPROVER), (owner, roles + [dc.SPEC_READER_ROLE])):
+            with self.assertRaises(DocumentControlError):
+                dc.authorise_transition(reviewing, dc.APPROVED, owner, actor_roles, config)
+        for override in ({"approval_reason": ""}, {"approval_evidence_ref": ""}, {"approver": "other@example.test"}):
+            with self.assertRaises(DocumentControlError):
+                dc.authorise_transition({**reviewing, **override}, dc.APPROVED, owner, roles, owner)
+        with self.assertRaises(DocumentControlError):
+            dc.authorise_transition({**approved, "approval_mode": None}, dc.PUBLISHED, owner, roles, owner)
+        with self.assertRaises(DocumentControlError):
+            dc.validate_server_fields({}, {"approved_by": owner})
+
+    def test_stable_specification_ids(self):
+        record = new_record(document_id="PI-01-0001", category="Business Source of Truth", specification_id="SOT-001")
+        dc.validate_new_record(record)
+        dc.validate_specification_family(record, [{"document_id": "PI-01-0001", "specification_id": "SOT-001"}])
+        for other in ({"document_id": "PI-01-0002", "specification_id": "SOT-001"},
+                      {"document_id": "PI-01-0001", "specification_id": "SOT-002"}):
+            with self.assertRaises(DocumentControlError):
+                dc.validate_specification_family(record, [other])
+        with self.assertRaises(DocumentControlError):
+            dc.validate_update(record, {**record, "specification_id": "SOT-002"})
+        with self.assertRaises(DocumentControlError):
+            dc.validate_new_record(new_record(specification_id="SOT-001"))
+        roles = [dc.SPEC_READER_ROLE]
+        scopes = {"reader@example.test": ["SOT-001"]}
+        self.assertTrue(dc.reader_authorised("reader@example.test", roles, scopes, "SOT-001"))
+        self.assertFalse(dc.reader_authorised("reader@example.test", roles, scopes, "PI-01-0001"))
+
+
 class LockedContentTests(unittest.TestCase):
     def test_draft_content_may_change(self):
         before = new_record()
@@ -232,6 +275,10 @@ class SpecificationSnapshotTests(unittest.TestCase):
 
     def test_exact_approved_content(self):
         self.assertEqual(dc.require_current_spec(self.record, self.snapshot, '2026-12-25'), self.snapshot['content'])
+        record = {**self.record, 'specification_id': 'SOT-001'}
+        self.assertEqual(dc.require_snapshot(record, {**self.snapshot, 'specification_id': 'SOT-001'}), self.snapshot['content'])
+        with self.assertRaises(DocumentControlError):
+            dc.require_snapshot(record, {**self.snapshot, 'specification_id': 'SOT-002'})
 
     def test_tamper_and_wrong_document_are_refused(self):
         for overrides in ({'content': 'Changed'}, {'content_sha256': '0'*64}, {'name': 'wrong'},

@@ -50,5 +50,17 @@
   {
     "url": "https://github.com/aravindsprint/doc_intelligence",
     "branch": "pi-7cbdee5ed479a42d39191006493494aeba46de2d"
+  },
+  {
+    "url": "https://github.com/Aakvatech-Limited/PropMS",
+    "branch": "pi-e5200c7075dee14e1ae8f4c058381930b73dafe0"
+  },
+  {
+    "url": "https://github.com/navariltd/frappoint",
+    "branch": "pi-13fb43ad7e4d0fe7de6f40ab7ab8f686f2d513b2"
+  },
+  {
+    "url": "https://github.com/rtCamp/frappe-appointment",
+    "branch": "pi-20b8a2af10bab58b07b06dcfd5ed1921244b34fe"
   }
 ]
