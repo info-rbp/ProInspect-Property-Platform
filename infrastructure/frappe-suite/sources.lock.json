@@ -1,5 +1,6 @@
 {
   "frappe": {"url":"https://github.com/frappe/frappe.git","sha":"1e59ebb8121933131de8bea83d58e8e6c80ac43b","version":"16.68.0"},
+  "suite_framework": {"url":"https://github.com/frappe/frappe.git","sha":"dfe765d8226edb9210fb532b182617d4d8e08d8a","version":"17.0.0-dev","reason":"Suite imports frappe.storage.url, absent from v16.68.0; development candidate only"},
   "suite": {"url":"https://github.com/frappe/suite.git","sha":"ed8b1a798107d3e2feabd1eba975cbf9887fd0e7","version":"0.1.0","submodules":{"flock":"1fb2d4158dc50a88a8529208828b98f2280d4083","frappe-ui":"4fede41aec287fe629d8d3d2041d06b9dbce1046"}},
   "mailroom": {"url":"https://github.com/frappe/mailroom.git","sha":"379426b6d21d7d3a4ac55f54b4f048ae8416ec5b"},
   "insights": {"url":"https://github.com/frappe/insights.git","sha":"92b117a039cf0fbb075f3c39661140f4d83474dc","version":"3.52.2"},

@@ -37,7 +37,9 @@ def main():
     root.mkdir(parents=True, exist_ok=False)
     apps = root / "upstream"
     apps.mkdir()
-    for name in ["frappe", *(["suite"] if args.role == "suite" else ["insights", "mailroom"])]:
+    framework = "suite_framework" if args.role == "suite" else "frappe"
+    fetch(framework, apps / "frappe")
+    for name in (["suite"] if args.role == "suite" else ["insights", "mailroom"]):
         fetch(name, apps / name)
     fetch("frappe_docker", root / "docker")
     shutil.copy(HERE / "Containerfile", root / "Containerfile")

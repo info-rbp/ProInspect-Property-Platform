@@ -5,8 +5,9 @@ USER frappe
 COPY --chown=frappe:0 upstream /tmp/upstream
 COPY sources.lock.json /tmp/sources.lock.json
 RUN test "$ROLE" = suite || test "$ROLE" = mailroom
-RUN bench init --frappe-path=/tmp/upstream/frappe \
-      --frappe-branch=pi-1e59ebb8121933131de8bea83d58e8e6c80ac43b \
+RUN framework_sha="$(git -C /tmp/upstream/frappe rev-parse HEAD)"; \
+    bench init --frappe-path=/tmp/upstream/frappe \
+      --frappe-branch="pi-$framework_sha" \
       --skip-assets --no-procfile --no-backups --skip-redis-config-generation \
       /home/frappe/frappe-bench
 WORKDIR /home/frappe/frappe-bench

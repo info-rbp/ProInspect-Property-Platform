@@ -30,14 +30,16 @@ services:
   configure:
     <<: *app
     entrypoint: ["bash","-ec"]
-    command: >-
-      ls -1 apps > sites/apps.txt;
-      bench set-config -g db_host mariadb;
-      bench set-config -gp db_port 3306;
-      bench set-config -g redis_cache redis://redis-cache:6379;
-      bench set-config -g redis_queue redis://redis-queue:6379;
-      bench set-config -g redis_socketio redis://redis-queue:6379;
-      bench set-config -gp socketio_port 9000
+    command:
+      - >-
+        ls -1 apps > sites/apps.txt;
+        bench set-config -g db_host mariadb;
+        bench set-config -gp db_port 3306;
+        bench set-config -g redis_cache redis://redis-cache:6379;
+        bench set-config -g redis_queue redis://redis-queue:6379;
+        bench set-config -g redis_socketio redis://redis-queue:6379;
+        bench set-config -gp socketio_port 9000;
+        env/bin/python -c 'import json, redis; c=json.load(open("sites/common_site_config.json")); assert all(c[k]=="redis://"+v+":6379" and redis.Redis.from_url(c[k]).ping() for k,v in (("redis_cache","redis-cache"),("redis_queue","redis-queue")))'
     depends_on:
       mariadb: {condition: service_healthy}
       redis-cache: {condition: service_started}
