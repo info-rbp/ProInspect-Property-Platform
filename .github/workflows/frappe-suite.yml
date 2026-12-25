@@ -29,7 +29,8 @@ jobs:
           ROLE: ${{ matrix.role }}
         run: |
           set -euo pipefail
-          docker build --platform linux/arm64 --build-arg ROLE="$ROLE" -t "proinspect/$ROLE:ci" "$RUNNER_TEMP/$ROLE"
+          test -f "$RUNNER_TEMP/$ROLE/Containerfile"
+          docker build --platform linux/arm64 --build-arg ROLE="$ROLE" -t "proinspect/$ROLE:ci" -f "$RUNNER_TEMP/$ROLE/Containerfile" "$RUNNER_TEMP/$ROLE"
           test "$(docker image inspect "proinspect/$ROLE:ci" --format '{{.Os}}/{{.Architecture}}')" = linux/arm64
           id="$(docker create "proinspect/$ROLE:ci")"
           mkdir -p "$RUNNER_TEMP/evidence"
@@ -80,6 +81,6 @@ jobs:
       - name: Resolve exact Stalwart release on ARM64 without starting it
         run: |
           set -euo pipefail
-          docker pull --platform linux/arm64 stalwartlabs/stalwart:v1.3.2
-          test "$(docker image inspect stalwartlabs/stalwart:v1.3.2 --format '{{.Os}}/{{.Architecture}}')" = linux/arm64
-          docker image inspect stalwartlabs/stalwart:v1.3.2 --format '{{json .RepoDigests}}'
+          docker pull --platform linux/arm64 stalwartlabs/stalwart@sha256:387e8b7a1ff8b51356c67b7f9df2e4832d6f9015ed17237324a5d0207619028a
+          test "$(docker image inspect stalwartlabs/stalwart@sha256:387e8b7a1ff8b51356c67b7f9df2e4832d6f9015ed17237324a5d0207619028a --format '{{.Os}}/{{.Architecture}}')" = linux/arm64
+          docker image inspect stalwartlabs/stalwart@sha256:387e8b7a1ff8b51356c67b7f9df2e4832d6f9015ed17237324a5d0207619028a --format '{{json .RepoDigests}}'

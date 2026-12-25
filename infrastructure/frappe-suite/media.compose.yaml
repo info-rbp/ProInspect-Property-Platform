@@ -41,7 +41,7 @@ services:
     volumes: [recordings:/data]
   stalwart:
     profiles: [mail]
-    image: ${STALWART_IMAGE:-stalwartlabs/stalwart:v1.3.2}
+    image: ${STALWART_IMAGE:-stalwartlabs/stalwart@sha256:387e8b7a1ff8b51356c67b7f9df2e4832d6f9015ed17237324a5d0207619028a}
     init: true
     volumes: [stalwart-config:/etc/stalwart, stalwart-data:/var/lib/stalwart]
     # No published SMTP or JMAP ports and no public DNS or mail routes.
