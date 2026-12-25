@@ -48,12 +48,26 @@ def acceptance(stack, directory):
     print(stack.probe('specifications'), flush=True)
     if any(app['name'] == 'doc_intelligence' for app in LOCK['apps']):
         print(stack.probe('doc-intelligence'), flush=True)
-    if any(app['name'] == 'docstudio' for app in LOCK['apps']):
-        stack.bench('set-config', 'allow_tests', 'true')
-        for module in ('docstudio.tests.test_docx_export', 'docstudio.tests.test_save_and_permissions'):
-            stack.bench('run-tests', '--app', 'docstudio', '--module', module)
-            print('DOCSTUDIO_ACCEPTANCE:', module, flush=True)
+    stack.bench('set-config', 'allow_tests', 'true')
+    try:
+        # Pinned upstream tests, chosen for synthetic and local-only coverage.
+        targeted = [
+            ('payments', 'payments.payment_gateways.doctype.stripe_settings.test_stripe_settings', ()),
+            ('lms', 'lms.tests.test_lesson_locking', ()),
+            ('builder', 'builder.builder.doctype.builder_page.test_builder_page', ('test_can_render', 'test_publish_unpublish')),
+            ('docstudio', 'docstudio.tests.test_docx_export', ()),
+            ('docstudio', 'docstudio.tests.test_save_and_permissions', ()),
+        ]
+        installed = {app['name'] for app in LOCK['apps']}
+        for app, module, tests in targeted:
+            if app not in installed:
+                continue
+            args = [item for name in tests for item in ('--test', name)]
+            stack.bench('run-tests', '--app', app, '--module', module, *args)
+            print('TARGETED_ACCEPTANCE:', module, ','.join(tests) or 'module', flush=True)
+    finally:
         stack.bench('set-config', 'allow_tests', 'false')
+    print(stack.probe('au-localisation'), flush=True)
     stack.dc('restart', 'flow')
     stack.wait(stack.health)
     folder = stack.backup(directory)

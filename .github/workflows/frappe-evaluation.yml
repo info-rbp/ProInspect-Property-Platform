@@ -1,0 +1,74 @@
+name: Isolated Frappe booking evaluations
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/frappe-evaluation.yml'
+      - 'infrastructure/frappe/evaluations/**'
+permissions:
+  contents: read
+jobs:
+  evaluation:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [frappoint, frappe_appointment]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 3dcde0f08400e7ea586ee08f75c593c8017d89e5
+          path: evaluation-baseline
+          persist-credentials: false
+      - name: Prepare one isolated app and verified dependencies
+        env:
+          EVAL_APP: ${{ matrix.app }}
+        run: |
+          set -euo pipefail
+          python3 infrastructure/frappe/evaluations/prepare.py --root evaluation-baseline --app "$EVAL_APP"
+          cd evaluation-baseline
+          python3 infrastructure/frappe/lock.py audit
+          BUILD_DIR="$RUNNER_TEMP/evaluation-build"
+          REVISION="$(tr -d '[:space:]' < infrastructure/frappe/frappe-docker-revision.txt)"
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          git init "$BUILD_DIR"
+          git -C "$BUILD_DIR" remote add origin https://github.com/frappe/frappe_docker.git
+          git -C "$BUILD_DIR" fetch --depth 1 origin "$REVISION"
+          git -C "$BUILD_DIR" checkout --detach FETCH_HEAD
+          test "$(git -C "$BUILD_DIR" rev-parse HEAD)" = "$REVISION"
+          cp infrastructure/frappe/{sources.lock.json,python.lock,lock.py,phase1.py,apps.json} "$BUILD_DIR/"
+          mkdir -p "$BUILD_DIR/patches" "$BUILD_DIR/local-apps"
+          cp infrastructure/frappe/patches/*.py "$BUILD_DIR/patches/"
+          cp infrastructure/frappe/Containerfile "$BUILD_DIR/images/layered/Containerfile.proinspect"
+          cp -R services/frappe/proinspect_connect "$BUILD_DIR/local-apps/"
+          echo "BUILD_DIR=$BUILD_DIR" >> "$GITHUB_ENV"
+      - name: Build isolated ARM64 image without registry publication
+        run: |
+          set -euo pipefail
+          docker buildx create --name pi-evaluation --driver docker-container --use
+          docker buildx inspect --bootstrap
+          docker buildx build --platform linux/arm64 --load --progress plain \
+            --build-arg "CACHE_BUST=$GITHUB_SHA" \
+            --secret "id=apps_json,src=$BUILD_DIR/apps.json" \
+            --tag proinspect/frappe:ci-arm64 \
+            --file "$BUILD_DIR/images/layered/Containerfile.proinspect" "$BUILD_DIR" \
+            2>&1 | tee "$RUNNER_TEMP/evaluation-build.log"
+          docker buildx rm pi-evaluation
+          test "$(docker image inspect proinspect/frappe:ci-arm64 --format '{{.Os}}/{{.Architecture}}')" = linux/arm64
+      - name: Disposable install, migration, restore and pinned app-specific tests
+        env:
+          EVAL_APP: ${{ matrix.app }}
+        run: python3 -u infrastructure/frappe/evaluations/site.py evaluation-baseline "$EVAL_APP"
+      - name: Upload evaluation build log (no image, credentials or customer records)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evaluation-${{ matrix.app }}-build-log
+          path: ${{ runner.temp }}/evaluation-build.log
+          if-no-files-found: ignore
+          retention-days: 3

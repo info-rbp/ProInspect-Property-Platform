@@ -37,3 +37,7 @@ Baseline: `3dcde0f`, 24 December 2026. Historical accepted Cloudflare and 13-app
 - OB-03–05, OB-08/09/11/12/15/17/20/23/24/34 persistent infrastructure, security, provider sandbox, backup and monitoring and protected promotion require explicit resources/owner decisions. Keep Google Drive authoritative until persistent Wiki is verified.
 
 No change is complete until a clean immutable candidate passes the exact acceptance tests and the register distinguishes technical verification, legal/owner deferral and persistent runtime status.
+
+## Added evaluation and app-specific gates
+
+The separate [evaluation closeout](phase1-evaluation-closeout.md) records source-level findings and isolated workflows; no evaluation app is in the shared lock. Additional CI invokes pinned Payments Stripe failure-redirect, Learning lesson-locking and Builder render/publish tests, and tests AU localisation hook idempotence on the disposable site. None count as passed until the workflow result is recorded. These cover only the named scenarios; app-specific access, compliance, provider and long-running verification stay open.

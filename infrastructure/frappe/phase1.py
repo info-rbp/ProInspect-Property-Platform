@@ -177,6 +177,20 @@ def main(mode, site=None):
         require(site == 'test-ci.localhost', 'CI only')
         from proinspect_connect.setup.doc_intelligence_acceptance import run
         return run()
+    if mode == 'au-localisation':
+        require(site == 'test-ci.localhost', 'CI only')
+        from erpnext_australian_localisation.overrides.company import (
+            create_simpler_bas_report_setup, initial_company_setup, after_insert, on_update,
+        )
+        counts = {name: frappe.db.count(name) for name in ('Company', 'AU Simpler BAS Report Setup', 'AU BAS Report')}
+        for _ in range(2):
+            initial_company_setup()
+            create_simpler_bas_report_setup('synthetic-company', 'synthetic-chart')
+            after_insert(frappe._dict(name='synthetic-company'))
+            on_update(frappe._dict(name='synthetic-company'))
+        require(counts == {name: frappe.db.count(name) for name in counts}, 'AU company hooks did not mutate records')
+        print('AU_LOCALISATION_ACCEPTANCE: repeat hooks leave existing records unchanged')
+        return
     if mode == 'specifications':
         require(site == 'test-ci.localhost', 'CI only')
         from proinspect_connect.setup.specification_acceptance import run
