@@ -173,6 +173,18 @@ def main(mode, site=None):
             and not frappe.db.exists('Custom Field', {'dt': 'Tag', 'fieldname': 'color'}), 'Tag.color')
     if mode == 'records':
         return
+    if mode == 'specifications':
+        require(site == 'test-ci.localhost', 'CI only')
+        from proinspect_connect.setup.specification_acceptance import run
+        return run()
+    if mode == 'specification-restore':
+        require(site in ('test-ci.localhost', 'test-restore.localhost'), 'CI only')
+        from proinspect_connect.core.document_control import require_snapshot
+        doc = frappe.get_doc('PI Controlled Document', {'document_id': 'PI-01-9999', 'status': 'Published'})
+        snapshot = frappe.get_doc('PI Specification Snapshot', doc.approved_snapshot)
+        require_snapshot(doc.as_dict(), snapshot.as_dict())
+        print(doc.content_sha256)
+        return
     if mode == 'integration':
         import asyncio
         import httpx

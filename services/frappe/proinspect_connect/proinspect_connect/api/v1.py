@@ -38,3 +38,34 @@ def capabilities() -> dict:
         if key in known:
             known[str(key)] = record.get("enabled") in (1, True)
     return success_envelope({"flags": known}, _request_id())
+
+
+@frappe.whitelist(methods=["GET"])
+def specification(document_id: str) -> dict:
+    """Read only a current Internal snapshot for an explicitly scoped identity."""
+    from proinspect_connect.core.document_control import (
+        DocumentControlError, reader_authorised, require_current_spec,
+    )
+    from frappe.utils import today
+
+    user = frappe.session.user
+    if (not reader_authorised(user, frappe.get_roles(user),
+                              frappe.conf.get("proinspect_spec_reader_scopes"), document_id)
+            or not frappe.db.get_value("PI Feature Flag", "specifications.read", "enabled")):
+        frappe.throw("Specification unavailable.", frappe.PermissionError)
+    # No generic DocType grants to the service role; this explicit allowlist is the boundary.
+    rows = frappe.get_all("PI Controlled Document", filters={"document_id": document_id, "status": "Published"}, pluck="name", limit=2)
+    try:
+        if len(rows) != 1:
+            raise DocumentControlError("No unique current specification.")
+        record = frappe.get_doc("PI Controlled Document", rows[0])
+        if not record.approved_snapshot:
+            raise DocumentControlError("Missing snapshot.")
+        snapshot = frappe.get_doc("PI Specification Snapshot", record.approved_snapshot)
+        content = require_current_spec(record.as_dict(), snapshot.as_dict(), today())
+    except (DocumentControlError, frappe.DoesNotExistError):
+        frappe.throw("Specification unavailable.", frappe.PermissionError)
+    frappe.local.response_headers["Cache-Control"] = "no-store"
+    return success_envelope({"documentId": document_id, "version": record.version,
+                             "contentSha256": record.content_sha256, "markdown": content,
+                             "status": "Published"}, _request_id())

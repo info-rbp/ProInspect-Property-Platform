@@ -220,5 +220,43 @@ class SupersessionTests(unittest.TestCase):
         self.assertFalse(dc.consumer_state("Published", "Internal")["restricted"])
 
 
+class SpecificationSnapshotTests(unittest.TestCase):
+    def setUp(self):
+        content = '# Approved synthetic example\nExact bytes.\n'
+        self.record = dict(document_id='PI-01-0001', version=1, wiki_page_ref='wiki-name',
+                           approved_snapshot='snapshot-name', content_sha256=dc.content_digest(content),
+                           status='Published', access_class='Internal', effective_date='2026-12-24',
+                           approved_by='approver@example.test', approved_at='2026-12-24 12:00:00')
+        self.snapshot = dict(name='snapshot-name', content=content, content_sha256=dc.content_digest(content),
+                             document_id='PI-01-0001', version=1, wiki_page_ref='wiki-name')
+
+    def test_exact_approved_content(self):
+        self.assertEqual(dc.require_current_spec(self.record, self.snapshot, '2026-12-25'), self.snapshot['content'])
+
+    def test_tamper_and_wrong_document_are_refused(self):
+        for overrides in ({'content': 'Changed'}, {'content_sha256': '0'*64}, {'name': 'wrong'},
+                          {'document_id': 'PI-01-0002'}, {'version': 2}, {'wiki_page_ref': 'wrong'}):
+            with self.assertRaises(DocumentControlError):
+                dc.require_snapshot(self.record, {**self.snapshot, **overrides})
+
+    def test_not_published_not_internal_future_or_superseded_refused(self):
+        for overrides in ({'status': s} for s in ('Draft', 'Under Review', 'Approved', 'Superseded', 'Archived')):
+            with self.assertRaises(DocumentControlError):
+                dc.require_current_spec({**self.record, **overrides}, self.snapshot, '2026-12-25')
+        for overrides in ({'access_class': 'Restricted'}, {'superseded_by': 'later'},
+                          {'effective_date': '2027-01-01'}, {'approved_by': ''}, {'approved_snapshot': None}):
+            with self.assertRaises(DocumentControlError):
+                dc.require_current_spec({**self.record, **overrides}, self.snapshot, '2026-12-25')
+
+    def test_scopes_are_exact_and_no_guest_or_wildcard(self):
+        r = [dc.SPEC_READER_ROLE]
+        d = {'agent@example.test': ['PI-01-0001']}
+        self.assertTrue(dc.reader_authorised('agent@example.test', r, d, 'PI-01-0001'))
+        for user, roles, scopes, spec in [('Guest', r, d, 'PI-01-0001'), ('other@example.test', r, d, 'PI-01-0001'),
+                                         ('agent@example.test', [], d, 'PI-01-0001'), ('agent@example.test', r, d, 'PI-01-0002'),
+                                         ('agent@example.test', r, {'agent@example.test':['*']}, 'PI-01-0001')]:
+            self.assertFalse(dc.reader_authorised(user, roles, scopes, spec))
+
+
 if __name__ == "__main__":
     unittest.main()

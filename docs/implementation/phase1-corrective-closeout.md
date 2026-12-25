@@ -1,0 +1,39 @@
+# Corrective Phase 1 closeout
+
+Baseline: `3dcde0f`, 24 December 2026. Historical accepted Cloudflare and 13-app immutable digest are preserved. No protected promotion, paid resources, local Docker restart, live data, or DNS changes are authorized by this patch. The corrective branch is not evidence of acceptance.
+
+## Candidate inputs and evidence
+- DocStudio `v1.0.1` commit `cae9c6aefcb66ca148cb7cfc624c0d43bead9886`: checked exact upstream source; Python dependency `python-docx>=1.1.0` satisfied by the existing `1.2.0` pin. Shared lock now includes it (14 intended site apps, not 14 proven installed).
+- Wiki v3.7 uses `Wiki Document` (legacy `Wiki Page` rejects validation). New immutable approved snapshot plus digest, restricted space gate, explicit read-only per-document service scope and disabled-by-default API. New synthetic disposable test and restore checksum test wired into CI. Local rule tests passed; actual Frappe test not yet executed. Existing approval separation retained; single-owner policy and SOT numbering await owner decision.
+- DocStudio upstream DOCX export/save/permission tests wired into disposable site CI only. No approved real business template or signing activity.
+- Doc Intelligence selected source is not yet in shared lock. Do not claim install or provider acceptance. Security hardening, dependency resolution and independent tests remain mandatory.
+
+## Acceptance test schedule (not executed unless backed by a distinct result)
+
+| Component | Required evidence beyond generic installation |
+|---|---|
+| Frappe Framework | login/roles, object-level permission denial, migration/idempotency, queues, restore |
+| ERPNext | synthetic company and ledger baseline, permissions, no actual payment |
+| HRMS | synthetic worker and leave permissions/time zones |
+| CRM | synthetic lead isolation, roles and routes |
+| Telephony | disabled provider fails closed, no real call |
+| Helpdesk | synthetic ticket default, role isolation, state transitions |
+| Insights | synthetic report datasource/row isolation, routes |
+| ProInspect Connect | health/flags, idempotency, webhook and scoped spec retrieval, negative cases |
+| Wiki | real roles, private space, immutable snapshot/modified source, checksum restore, no guest/wrong-ID access, search/attachment/cache isolation |
+| Payments | mock signature, idempotency, amount/currency, refund/reconciliation; Stripe sandbox separate |
+| Learning | synthetic courses, lessons, enrolment/completion, certificate/access denial; business accreditation policy separate |
+| Australian Localisation | fresh synthetic AU company, repeated hook/idempotency, preserve existing settings, accounting compliance separate |
+| Builder | synthetic draft/edit/preview, publishing denied outside allowed boundary, permissions |
+| DocStudio | preview/edit, DOCX ZIP/text, negative read/write, stale and submitted record handling, private attachments, no signing |
+| Doc Intelligence | deny cross-owner record/list/stats/attachments, deny unsigned provider requests and unauthorized writes, synthetic extraction only with approved test setup |
+| Flow (supporting) | worker/scheduler/callback auth, Redis jobs/restart |
+
+## Explicit open decisions and gates
+- OB-22 partially complete; targeted per-app test results mapped to exact run/step and restore evidence rather than inferred from a generic install.
+- OB-28 Doc Intelligence security and provider gate; no real data or provider enabled.
+- OB-30–33 independent evaluation: PropMS licensing/source data model, Frappoint booking/guest/conflict/travel and time zone tests, Appointment calendar/leave/override isolation and comparison, Suite incompatible dependency and separate architecture. No adoption to shared image without approval.
+- OB-14, OB-25–27 license/finance/accreditation/publishing scope; legal compliance not certified.
+- OB-03–05, OB-08/09/11/12/15/17/20/23/24/34 persistent infrastructure, security, provider sandbox, backup and monitoring and protected promotion require explicit resources/owner decisions. Keep Google Drive authoritative until persistent Wiki is verified.
+
+No change is complete until a clean immutable candidate passes the exact acceptance tests and the register distinguishes technical verification, legal/owner deferral and persistent runtime status.

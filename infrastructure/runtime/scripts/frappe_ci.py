@@ -45,6 +45,12 @@ def acceptance(stack, directory):
     stack.wait(stack.health)
     stack.probe('jobs')
     stack.probe('integration', 'flow')
+    stack.probe('specifications')
+    if any(app['name'] == 'docstudio' for app in LOCK['apps']):
+        stack.bench('set-config', 'allow_tests', 'true')
+        for module in ('docstudio.tests.test_docx_export', 'docstudio.tests.test_save_and_permissions'):
+            stack.bench('run-tests', '--app', 'docstudio', '--module', module)
+        stack.bench('set-config', 'allow_tests', 'false')
     stack.dc('restart', 'flow')
     stack.wait(stack.health)
     folder = stack.backup(directory)
@@ -52,6 +58,7 @@ def acceptance(stack, directory):
     stack.new(restore_site)
     stack.restore(folder, restore_site)
     ensure(stack.probe('doctypes', site=restore_site) == stack.probe('doctypes'), 'Restored schema')
+    ensure(stack.probe('specification-restore', site=restore_site) == stack.probe('specification-restore'), 'Restored approved content checksum')
     stack.health()
 
 

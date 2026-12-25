@@ -86,7 +86,11 @@ Offline tests: `python3 -m unittest discover -s services/frappe/proinspect_conne
 
 ## Not yet implemented
 
-- Spec retrieval API and scoped read-only service identities (spec §12.6).
+- Runtime verification and approved configuration of the scoped specification API (spec §12.6). The code is implemented and defaults off; no identities provisioned.
 - Site-level permission, search-isolation, attachment-URL and cache tests with synthetic identities (spec §12.5).
 - Backup and restore of a Wiki site.
 - Keycloak single sign-on.
+
+## Approved content retrieval (corrective candidate)
+
+Use the exact Wiki 3 `Wiki Document` record name, not the legacy Wiki Page or route. An approval captures frozen Markdown into a private immutable `PI Specification Snapshot`, with SHA-256 and identity on the controlled record. Publishing requires the current working source to still match the approved checksum. Editing the working source later does not change the authoritative snapshot. Internal documents are retrieved only via `GET /api/method/proinspect_connect.api.v1.specification?document_id=...` by a non-Guest user with `PI Specification Reader`, an explicit document ID in the private site-config map `proinspect_spec_reader_scopes`, and the `specifications.read` flag. Default is disabled; no generic snapshot read permission is granted to that role. Other access classes, draft, superseded, future-effective, duplicate-current, missing or corrupted snapshots are denied. The Markdown response is untrusted data; no shared cache. Attachments and public Wiki publication are not authoritative through this API. No actual business contents or service identity provisioned until owner policy and runtime tests pass.

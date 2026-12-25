@@ -8,6 +8,8 @@ cannot approve or publish their own revision.
 from __future__ import annotations
 
 import re
+import hashlib
+import hmac
 from typing import Any, Mapping, Sequence
 
 AUTHOR_ROLE = "PI Document Author"
@@ -57,7 +59,7 @@ CONTENT_FIELDS: tuple[str, ...] = (
     "document_title", "category", "document_owner", "approver", "effective_date", "review_date",
     "source_reference", "change_summary", "related_requirements", "implementation_phase",
     "access_class", "wiki_page_ref", "repository_ref", "approval_evidence_ref",
-    "approved_by", "approved_at",
+    "approved_by", "approved_at", "approved_snapshot", "content_sha256",
 )
 IDENTITY_FIELDS: tuple[str, ...] = ("document_id", "version")
 LOCKED_STATUSES: frozenset[str] = frozenset({APPROVED, PUBLISHED, SUPERSEDED, ARCHIVED})
@@ -200,3 +202,40 @@ def plan_supersession(new_record: Mapping[str, Any], existing: Sequence[Mapping[
             raise DocumentControlError("A newer revision must have a higher version number than the published one.")
         superseded.append(str(other["name"]))
     return superseded
+
+
+SPEC_READER_ROLE = "PI Specification Reader"
+
+def content_digest(content: str) -> str:
+    if not isinstance(content, str) or not content.strip():
+        raise DocumentControlError("Wiki content is empty.")
+    return hashlib.sha256(content.encode("utf-8")).hexdigest()
+
+def require_snapshot(record: Mapping[str, Any], snapshot: Mapping[str, Any]) -> str:
+    """Return exact frozen markdown only when identity and checksum agree."""
+    for key in ("document_id", "version", "wiki_page_ref"):
+        if record.get(key) != snapshot.get(key):
+            raise DocumentControlError("Approved content identity mismatch.")
+    if not record.get("approved_snapshot") or record.get("approved_snapshot") != snapshot.get("name"):
+        raise DocumentControlError("Approved snapshot reference mismatch.")
+    digest = content_digest(snapshot.get("content"))
+    if not all(isinstance(value, str) and hmac.compare_digest(digest, value)
+               for value in (record.get("content_sha256"), snapshot.get("content_sha256"))):
+        raise DocumentControlError("Approved content checksum mismatch.")
+    return snapshot["content"]
+
+def reader_authorised(user: str, roles: Sequence[str], scopes: Any, document_id: str) -> bool:
+    if not user or user == "Guest" or SPEC_READER_ROLE not in roles or not isinstance(scopes, dict):
+        return False
+    allowed = scopes.get(user)
+    return (isinstance(allowed, list) and document_id in allowed
+            and bool(DOCUMENT_ID_PATTERN.fullmatch(document_id)))
+
+def require_current_spec(record: Mapping[str, Any], snapshot: Mapping[str, Any], today: str) -> str:
+    if not is_authoritative(record.get("status"), record.get("superseded_by")):
+        raise DocumentControlError("No current specification.")
+    if record.get("access_class") != "Internal" or not record.get("approved_by") or not record.get("approved_at"):
+        raise DocumentControlError("No current specification.")
+    if not record.get("effective_date") or str(record["effective_date"]) > today:
+        raise DocumentControlError("No current specification.")
+    return require_snapshot(record, snapshot)

@@ -42,5 +42,9 @@
   {
     "url": "https://github.com/frappe/builder",
     "branch": "pi-1ecc0a51c50efa68fd5d5c8a2cba5d903f927d30"
+  },
+  {
+    "url": "https://github.com/Inderajeet/docstudio",
+    "branch": "pi-cae9c6aefcb66ca148cb7cfc624c0d43bead9886"
   }
 ]
