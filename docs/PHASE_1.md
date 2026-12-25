@@ -1,6 +1,6 @@
 # Phase 1 delivery and acceptance
 
-**Current direction (25 December 2026):** [owner-directed revised scope](implementation/phase1-owner-revised-scope.md). Install the approved app set and establish supporting infrastructure; dedicated application/business testing moves to the final testing stage. The published 15-app CI candidate and its evidence are preserved, additional installations require distinct evidence, and persistent hosting remains deferred. The 23 December entries below are historical snapshots.
+**Current direction (25 December 2026):** [owner-directed revised scope](implementation/phase1-owner-revised-scope.md). Install the approved app set and establish supporting infrastructure; dedicated application/business testing moves to the final testing stage. The 18-app shared candidate and independent Suite/Mailroom disposable installations passed; prior candidate evidence is preserved. [Revised installation closeout](implementation/phase1-revised-installation-closeout.md). Persistent hosting remains deferred. The 23 December entries below are historical snapshots.
 
 Status as of the 2026-12-23 candidate closeout. This page is a concise stage index; it is **not** a claim of Phase 1 runtime acceptance or deployment. Local static/unit evidence and the 32-check matrix are in [phase1-closeout-results.md](implementation/phase1-closeout-results.md) and [phase1-acceptance-report.md](implementation/phase1-acceptance-report.md). Blocked items are tracked in [OPEN_BLOCKERS_REGISTER.md](registers/OPEN_BLOCKERS_REGISTER.md).
 
