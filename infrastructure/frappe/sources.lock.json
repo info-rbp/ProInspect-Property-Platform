@@ -132,6 +132,16 @@
       "requires": [
         "frappe"
       ]
+    },
+    {
+      "name": "doc_intelligence",
+      "url": "https://github.com/aravindsprint/doc_intelligence",
+      "ref": "main",
+      "version": "1.0.0",
+      "sha": "7cbdee5ed479a42d39191006493494aeba46de2d",
+      "requires": [
+        "frappe"
+      ]
     }
   ],
   "localApps": [

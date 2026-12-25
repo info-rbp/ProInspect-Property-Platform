@@ -123,6 +123,8 @@ jobs:
           cp infrastructure/frappe/patches/fix_erpnext_australian_localisation_company_hooks.py \
             "$BUILD_DIR/patches/fix_erpnext_australian_localisation_company_hooks.py"
 
+          cp infrastructure/frappe/patches/harden_doc_intelligence.py "$BUILD_DIR/patches/harden_doc_intelligence.py"
+
           python3 - "$BUILD_DIR" <<'PY'
           import json
           import shutil

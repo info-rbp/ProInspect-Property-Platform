@@ -173,6 +173,10 @@ def main(mode, site=None):
             and not frappe.db.exists('Custom Field', {'dt': 'Tag', 'fieldname': 'color'}), 'Tag.color')
     if mode == 'records':
         return
+    if mode == 'doc-intelligence':
+        require(site == 'test-ci.localhost', 'CI only')
+        from proinspect_connect.setup.doc_intelligence_acceptance import run
+        return run()
     if mode == 'specifications':
         require(site == 'test-ci.localhost', 'CI only')
         from proinspect_connect.setup.specification_acceptance import run

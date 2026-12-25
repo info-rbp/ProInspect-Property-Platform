@@ -22,7 +22,7 @@ Observed on 2026-12-23 via public GitHub repository metadata (license API) and d
 | Australian Localisation | 16.3.4 | github.com/Arus-Info/ERPNext-Australian-Localisation | GPL-3.0 | Legal review pending; local patch |
 | Builder | 1.40.1 | github.com/frappe/builder | MIT | Recorded; publishing choice pending |
 | DocStudio | 1.0.1 | github.com/Inderajeet/docstudio | MIT | Selected/pinned; candidate acceptance pending |
-| Doc Intelligence | 1.0.0 | github.com/aravindsprint/doc_intelligence | MIT | Selected only; security and provider gates pending |
+| Doc Intelligence | 1.0.0 | github.com/aravindsprint/doc_intelligence | MIT | Selected/pinned; restricted candidate verification, security and provider gates pending |
 | Documenso | v2.23.1 | github.com/documenso/documenso | AGPL-3.0 (LICENSE file observed: GNU AGPL v3) | **Validation required (ADR-013)**: self-hosted edition capabilities, API/webhook terms, signing/legal requirements |
 | Keycloak | 26.8.4 | github.com/keycloak/keycloak | Apache-2.0 (LICENSE file observed) | Recorded; review notices/use terms |
 | MariaDB Server | pinned digest from `mariadb:11.8` mapping | github.com/MariaDB/server | GPL-2.0 | Recorded; review distribution obligations |

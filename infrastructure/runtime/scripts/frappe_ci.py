@@ -45,11 +45,14 @@ def acceptance(stack, directory):
     stack.wait(stack.health)
     stack.probe('jobs')
     stack.probe('integration', 'flow')
-    stack.probe('specifications')
+    print(stack.probe('specifications'), flush=True)
+    if any(app['name'] == 'doc_intelligence' for app in LOCK['apps']):
+        print(stack.probe('doc-intelligence'), flush=True)
     if any(app['name'] == 'docstudio' for app in LOCK['apps']):
         stack.bench('set-config', 'allow_tests', 'true')
         for module in ('docstudio.tests.test_docx_export', 'docstudio.tests.test_save_and_permissions'):
             stack.bench('run-tests', '--app', 'docstudio', '--module', module)
+            print('DOCSTUDIO_ACCEPTANCE:', module, flush=True)
         stack.bench('set-config', 'allow_tests', 'false')
     stack.dc('restart', 'flow')
     stack.wait(stack.health)
