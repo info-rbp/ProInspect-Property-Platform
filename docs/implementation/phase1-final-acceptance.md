@@ -1,6 +1,6 @@
 # Phase 1 final acceptance
 
-Evidence date: 2026-12-23 (UTC); **reconciled/reissued 2026-12-24** with expanded Phase 1 application evidence. Scope: operational close-out of the Phase 1 technical foundation on the single development environment. This record does **not** claim business-feature acceptance, Frappe promotion or existing-site cutover. Expanded applications are recorded in [phase1-application-expansion-results.md](phase1-application-expansion-results.md). No secret values, tokens or customer data are recorded here.
+Evidence date: 2026-12-23 (UTC); **reconciled/reissued 2026-12-25** with expanded Phase 1 application evidence. Scope: operational close-out of the Phase 1 technical foundation on the single development environment. This record does **not** claim business-feature acceptance, Frappe promotion or existing-site cutover. Expanded applications are recorded in [phase1-application-expansion-results.md](phase1-application-expansion-results.md). No secret values, tokens or customer data are recorded here.
 
 ## Accepted scope
 
@@ -42,7 +42,7 @@ Restore was verified only in local SQLite and CI. A restore into the live D1 dat
 ## Decisions
 
 - **OB-19 (single-owner model):** required status checks are retained. Required PR approval is not enabled, because the sole operator cannot approve their own PRs and it would block merges. Not represented as a passed second-person review.
-- **OB-20 (Frappe promotion):** the candidate `sha-efa21af42bc046364bca6107866f27cbb35bf2e0` is not promoted to `16-dev`. Promotion needs separate explicit owner approval. No repeat candidate build was started.
+- **OB-20 (Frappe promotion):** the candidate `sha-efa21af42bc046364bca6107866f27cbb35bf2e0` is not promoted to `16-dev`. Promotion needs separate explicit owner approval. New expanded image verified in run 51741970723; historical digests retained.
 - Merges to `main` still trigger the Frappe candidate job, which publishes only an immutable `sha-<commit>` tag.
 
 ## Remaining blockers
@@ -52,10 +52,14 @@ Restore was verified only in local SQLite and CI. A restore into the live D1 dat
 | Workers Builds Git connection (OB-21) | Closed 2026-12-24: Cloudflare API verified trigger deletion (`01:38:37Z`) and empty trigger list. |
 | Protected admin status page (OB-04) | Blocked until Keycloak authentication is verified. |
 | Promotion of the Frappe candidate to `16-dev` (OB-20, OB-08) | Deferred pending owner approval. |
-| Expanded approved application candidate acceptance (OB-22) | Partial: combined expanded candidate run `51519890287` (head `7525f89b21d2d7d1dc425cc3f21ce97819cc4c9e`, digest `sha256:6417bb4d4d2962cfb7274db867b3ee5fea444024c5cdb84e8a9286113e4ed70c`, job `159220963080`); expanded apps (Wiki, Payments, Learning, Australian Localisation, Builder) and the ProInspect Connect expansion were built, installed and migrated in that run; per-app acceptance and two further apps remain open; see [phase1-application-expansion-results.md](phase1-application-expansion-results.md) and [APPLICATION_ACCEPTANCE_REGISTER.md](../registers/APPLICATION_ACCEPTANCE_REGISTER.md). |
+| Expanded approved application candidate acceptance (OB-22) | [Run 51741970723](https://github.com/info-rbp/ProInspect-Property-Platform/actions/runs/51741970723), job `159954738531`, source `f4054f1bfd6756128c3db4f6839ff41bc31ea534`, registry digest `sha256:53fcbd8a02411c176959fc68f3bb27491e9b980106dc2ddfd9dcae1b05e0d798`; 15 apps installed, scoped targeted tests, restore and immutable publication passed. Broader application-specific requirements and protected/persistent acceptance remain open. |
 | Persistent Frappe runtime/hosting, Keycloak, Documenso (OB-03, OB-04, OB-05, OB-08, OB-11, OB-17) | Open/deferred; disposable CI acceptance does not establish persistent availability. |
 | Application-specific blockers (OB-23 to OB-34) | See [OPEN_BLOCKERS_REGISTER.md](../registers/OPEN_BLOCKERS_REGISTER.md). |
 
 ## Not executed
 
-Frappe image build or recompile; `16-dev` promotion; existing-site cutover; live D1 restore; Workers Paid or Containers activation; any paid purchase; DNS change; repository visibility change.
+Protected Frappe acceptance and `16-dev` promotion; existing-site cutover; live D1 restore; Workers Paid or Containers activation; any paid purchase; DNS change; repository visibility change.
+
+## Final determination — 25 December 2026
+
+All 15 intended apps are included in a successfully published candidate; both isolated booking evaluations passed. See [corrective closeout](phase1-corrective-closeout.md) and [Wiki readiness](wiki-readiness-report.md). This is technical candidate acceptance evidence, not formal owner sign-off of Phase 1, and not persistent deployment. Required decisions remain: hosting, document governance and identifiers, licences, business and provider boundaries, evaluation adoption, protected release, operational recovery and monitoring. Phase 2 business documentation may proceed in Google Drive concurrently. Do not migrate approved business content or promote a runtime until the relevant gates are explicitly satisfied or deferred.

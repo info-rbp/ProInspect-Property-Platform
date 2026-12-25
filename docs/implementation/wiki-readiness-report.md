@@ -7,15 +7,15 @@ Upstream: `frappe/wiki` v3.7.0, commit `4ddc7dc06fcc4585eb293f5d3a5932abe43ab35c
 | Item | Status | Evidence |
 |---|---|---|
 | Wiki source locked | **Verified** | `python3 infrastructure/frappe/lock.py audit` passes; commit is a 40-hex SHA |
-| Wiki included in accepted candidate | **Installed in candidate** | Run `51519890287` on `7525f89`, immutable digest `6417bb4d…70c`; not promoted to `16-dev` (OB-08) |
-| Wiki installed and tested in disposable CI | **Installation verified; specific scenarios pending** | Combined disposable install/migrate/restore ran on 24 December. |
-| Wiki document control tested | **Partially verified** | 43 offline Python tests pass (`services/frappe/proinspect_connect/tests`). Not exercised on a Frappe site |
-| Wiki publication workflow tested | **Partially verified** | Offline tests cover transitions, separation of duties, locked content and supersession. Controller writes on a live site not tested |
-| Wiki permissions tested | **Not verified** | Requires synthetic identities on a disposable site (spec §12.5) |
-| Wiki backup and restore tested | **Not verified** | Not run |
+| Wiki included in published candidate | **Installed in candidate** | Run `51741970723`, digest `53fcbd8a…d798`; not protected-accepted or promoted (OB-08) |
+| Wiki installed and tested in disposable CI | **Installation and selected scenarios verified** | Run `51741970723`, install/migrate/restore and targeted Wiki spec test. |
+| Wiki document control tested | **Verified for targeted disposable scenario** | SPECIFICATION_ACCEPTANCE; 68 Connect offline tests and real synthetic site roles |
+| Wiki publication workflow tested | **Verified for scoped synthetic publication** | Approved snapshot and retrieval on disposable site; owner policy and persistent workflow remain open |
+| Wiki permissions tested | **Partially verified** | Scoped retrieval, negative access and default off passed; broader Wiki routes/search/attachments unverified |
+| Wiki backup and restore tested | **Verified in disposable CI** | Site restore and approved snapshot checksum equality passed |
 | Persistent Wiki site available | **Blocked** | No authorised persistent Frappe runtime (OB-08, OB-11). Requires persistent MariaDB/PostgreSQL-backed site. Google Drive remains the accessible authoritative Source of Truth |
 | Keycloak integration verified | **Blocked** | Keycloak runtime not started; end-to-end SSO outstanding (OB-04) |
-| Approved specification retrieval operational | **Implemented in corrective source; runtime pending** | Frozen checksum-addressed snapshot and allowlisted specification API default off; no persistent site or service identity provisioned. |
+| Approved specification retrieval operational | **Targeted disposable acceptance passed** | Frozen checksum-addressed snapshot and scoped specification API default off; no persistent site or actual service identity provisioned. |
 
 ## What was delivered
 
@@ -24,13 +24,10 @@ Upstream: `frappe/wiki` v3.7.0, commit `4ddc7dc06fcc4585eb293f5d3a5932abe43ab35c
 - Roles `PI Document Author`, `PI Document Reviewer`, `PI Document Approver`, seeded on install and migrate.
 - Operator guide: `docs/operations/WIKI_DOCUMENT_CONTROL.md`.
 
-## Blockers
+## Remaining blockers
 
-1. Historical install/migrate ran; newly added snapshot DocType and targeted tests require a new disposable candidate run.
-2. Historical Wiki build passed; new targeted acceptance is pending.
-3. No persistent Frappe, Keycloak or Documenso runtime is available: OB-04 (Keycloak), OB-05 (Documenso), OB-08 (promotion/cutover), OB-11 (persistent backend routing). Candidate build and acceptance for the expanded set is OB-22.
-4. Retrieval API source exists; no runtime acceptance or owner policy approval yet.
+- [Run 51741970723](https://github.com/info-rbp/ProInspect-Property-Platform/actions/runs/51741970723), job `159954738531`, source `f4054f1bfd6756128c3db4f6839ff41bc31ea534`, registry digest `sha256:53fcbd8a02411c176959fc68f3bb27491e9b980106dc2ddfd9dcae1b05e0d798`. Selected controls passed; persistent Frappe and SSO, actual users, broader Wiki access/retrieval surfaces, operational backup/monitoring and owner approval remain unverified.
+- Resolve single-owner document approval policy and reconcile SOT-001 etc. with controlled-document identifiers before content migration. Do not weaken separation of duties without an explicit owner decision.
+- Keep Google Drive authoritative until a private persistent Wiki has verified access, actual backup/restore, and migration approval.
 
-## Acceptance status
-
-Wiki is **foundation-complete with offline evidence only**. It is not accepted for Phase 2 content migration. Phase 2 content migration requires a running persistent site and verified access controls.
+Wiki is **technically ready for the next controlled hosting and governance stage**, not accepted for production or Phase 2 content migration.

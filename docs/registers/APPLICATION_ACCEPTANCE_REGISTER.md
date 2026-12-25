@@ -28,31 +28,27 @@ Baseline record date: 2026-12-24 (register created in PR A; expanded acceptance 
 | Persistent installation status | Blocked | No authorised persistent runtime; OB-08/OB-11 |
 | Documentation completed | Passed | Phase 1 records |
 
-## Expanded approved applications (combined candidate run `51519890287`)
+## Expanded approved applications — current 15-app candidate
 
-Expanded approved applications in the combined candidate run `51519890287` (head `7525f89b21d2d7d1dc425cc3f21ce97819cc4c9e`, digest `sha256:6417bb4d4d2962cfb7274db867b3ee5fea444024c5cdb84e8a9286113e4ed70c`, job `159220963080`). Doc Intelligence and DocStudio remain outside the combined candidate operational scope; their source/publisher/licence/compatibility rows are unchanged.
+[Run 51741970723](https://github.com/info-rbp/ProInspect-Property-Platform/actions/runs/51741970723), job `159954738531`, source `f4054f1bfd6756128c3db4f6839ff41bc31ea534`, registry digest `sha256:53fcbd8a02411c176959fc68f3bb27491e9b980106dc2ddfd9dcae1b05e0d798`. Historical 13-app candidate remains preserved; see [expansion results](../implementation/phase1-application-expansion-results.md). Shared build and install checks are not app-specific functional acceptance. In mixed cells, Passed applies only to the named scenario; all unexecuted scenarios remain open.
 
 | Check | Wiki | Payments | Learning | AU Localisation | Builder | Doc Intelligence | DocStudio |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Source verified | Passed | Passed | Passed | Passed | Passed | Passed | Passed |
-| Publisher verified | Passed | Passed | Passed | Passed | Passed | Passed | Passed |
-| Licence reviewed | Passed (MIT) | Passed (MIT) | Blocked (AGPL legal review pending) | Blocked (GPL legal review pending) | Passed (MIT) | Passed (MIT) | Passed (MIT) |
-| Compatibility verified | Passed (static) | Passed (static) | Passed (static) | Conditional (patch) | Passed (static; duckdb 1.4.3) | Conditional (security patch) | Passed (static) |
-| Dependency lock verified | Passed (`lock.py audit`) | Passed (`lock.py audit`) | Passed (`lock.py audit`) | Passed (`lock.py audit`) | Passed (`lock.py audit`) | Not executed (selected revision only) | Not executed in historical run; newly pinned for next candidate |
-| Image build passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
-| Clean site installation passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
-| Migration passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
-| Frontend assets passed | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
-| Routes passed | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed | Not executed |
-| Permission checks passed | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed | Not executed |
-| Data isolation passed | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed | Not executed |
-| Functional smoke tests passed | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed | Not executed |
-| API integration tested | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed | Not executed |
-| Existing regression tests passed | Passed (run `51519890287`; phase1 13 tests, npm 41, proinspect_connect 64) | Passed (run `51519890287`; phase1 13 tests, npm 41, proinspect_connect 64) | Passed (run `51519890287`; phase1 13 tests, npm 41, proinspect_connect 64) | Passed (run `51519890287`; phase1 13 tests, npm 41, proinspect_connect 64) | Passed (run `51519890287`; phase1 13 tests, npm 41, proinspect_connect 64) | Not executed | Not executed |
-| Backup and restore passed | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed (app-specific evidence pending) | Not executed | Not executed |
-| Candidate publication verified | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Passed (run `51519890287`) | Not executed | Not executed |
-| Persistent installation status | Deferred | Deferred | Deferred | Deferred | Deferred | Deferred | Deferred |
-| Documentation completed | Passed (phase1-application-expansion-results.md) | Passed (phase1-application-expansion-results.md) | Passed (phase1-application-expansion-results.md) | Passed (phase1-application-expansion-results.md) | Passed (phase1-application-expansion-results.md) | Not executed | Not executed |
+| Source / publisher verified | Passed (recorded source metadata) | Passed (recorded source metadata) | Passed (recorded source metadata) | Passed (recorded source metadata) | Passed (recorded source metadata) | Passed (recorded source metadata) | Passed (recorded source metadata) |
+| Licence obligations | Blocked (review pending) | Blocked (review pending) | Blocked (AGPL) | Blocked (GPL) | Blocked (review pending) | Blocked (review pending) | Blocked (review pending) |
+| Dependency lock, ARM64 build, clean install, repeat install, migration, assets | Passed (shared candidate) | Passed (shared candidate) | Passed (shared candidate) | Passed (shared candidate) | Passed (shared candidate) | Passed (shared candidate) | Passed (shared candidate) |
+| Routes | Not executed (independent app routes) | Not executed (independent app routes) | Not executed (independent app routes) | Not executed (independent app routes) | Not executed (independent app routes) | Not executed (independent app routes) | Not executed (independent app routes) |
+| Permission checks | Passed (scoped retrieval/denial) | Not executed | Not executed (broader roles) | Not executed | Not executed | Passed (owner-only/deny writes) | Passed (save/permissions module) |
+| Data isolation | Passed (scoped snapshot reads) | Not executed | Not executed (broader isolation) | Not executed | Not executed | Passed (owner-only list/detail/count) | Passed (selected negative permission tests) |
+| Functional smoke tests | Passed (approved content snapshot) | Passed (Stripe Settings test) | Passed (lesson locking) | Passed (repeat hooks, no mutation) | Passed (render and publish/unpublish) | Passed (quarantine only; processing blocked) | Passed (DOCX export/save/permissions) |
+| API integration | Passed (read-only synthetic specification API) | Not executed (Stripe sandbox) | Not executed | Not executed | Not executed | Passed (provider calls denied) | Not executed (signing integration) |
+| Existing regression tests | Passed (shared foundation and named tests) | Passed (shared foundation and named tests) | Passed (shared foundation and named tests) | Passed (shared foundation and named tests) | Passed (shared foundation and named tests) | Passed (shared foundation and named tests) | Passed (shared foundation and named tests) |
+| Backup and restore | Passed (shared restore + approved snapshot checksum) | Passed (shared schema; per-app records unverified) | Passed (shared schema; per-app records unverified) | Passed (shared schema; per-app records unverified) | Passed (shared schema; per-app records unverified) | Passed (shared schema; per-app records unverified) | Passed (shared schema; per-app records unverified) |
+| Candidate publication | Passed (immutable tag; protected acceptance pending) | Passed (immutable tag; protected acceptance pending) | Passed (immutable tag; protected acceptance pending) | Passed (immutable tag; protected acceptance pending) | Passed (immutable tag; protected acceptance pending) | Passed (immutable tag; protected acceptance pending) | Passed (immutable tag; protected acceptance pending) |
+| Persistent installation | Deferred | Deferred | Deferred | Deferred | Deferred | Deferred | Deferred |
+| Documentation | Passed (scoped evidence) | Passed (scoped evidence) | Passed (scoped evidence) | Passed (scoped evidence) | Passed (scoped evidence) | Passed (scoped evidence) | Passed (scoped evidence) |
+
+No full application-specific acceptance is implied; the detailed [corrective closeout](../implementation/phase1-corrective-closeout.md) maps actual test markers and remaining coverage. OB-22 is partial outside the verified combined milestone.
 
 ## Evaluation applications
 
@@ -60,10 +56,10 @@ Expanded approved applications in the combined candidate run `51519890287` (head
 | --- | --- | --- | --- | --- |
 | Source/publisher verified | Passed | Passed | Passed | Passed |
 | Licence reviewed | Failed (conflicting metadata) | Passed observation; legal pending | Passed observation; legal pending | Passed observation; legal pending |
-| Isolated evaluation | Not executed | Not executed | Not executed | Not executed |
+| Isolated evaluation | Blocked (licensing; source-only) | Passed (isolated install, restore and selected booking tests; broader tests pending) | Passed (isolated install, restore and selected availability/permission/leave tests; broader tests pending) | Blocked (dependency conflict; source-only) |
 | Accepted shared runtime inclusion | Not applicable (excluded from shared manifest) | Not applicable | Not applicable | Not applicable |
 | Owner decision | Deferred | Deferred | Deferred | Deferred |
 
-### Evidence correction (25 December 2026)
+### Historical evidence correction (25 December 2026)
 
-Historical run `51519890287` establishes combined installation, migration, asset build, generic health and disposable restore for its 13-app inventory. It does not establish independent route, permission, data-isolation, functional, API or per-app restored-data acceptance for the five additions. The rows above are narrowed accordingly. The newly proposed DocStudio pin and Wiki tests are not evidence of a successful new image. See `docs/implementation/phase1-corrective-closeout.md` for pending verification.
+Historical run `51519890287` establishes combined installation, migration, asset build, generic health and disposable restore for its 13-app inventory. It does not establish independent route, permission, data-isolation, functional, API or per-app restored-data acceptance for the five additions. The rows above are narrowed accordingly. The corrected 15-app candidate has now passed the specific scenarios above. No broader acceptance is inferred.
