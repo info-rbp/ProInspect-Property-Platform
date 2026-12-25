@@ -1,12 +1,12 @@
 # Phase 1 application expansion results
 
-Status: **Expanded Phase 1 applications verified in the combined remote ARM64 candidate run; Doc Intelligence and DocStudio remain outside the combined candidate operational scope; licence review blockers for Learning (AGPL) and AU Localisation (GPL) remain open.**
+Status: **All 15 intended Frappe site applications (14 upstream plus ProInspect Connect; Flow supporting) built, installed, migrated, tested in scoped disposable CI, restored and published as an immutable candidate on 25 December. Protected acceptance, broader app-specific requirements and persistent runtime remain open.**
 
 Evidence date: 2026-12-24 (UTC). Reconciled 2026-12-24 against `main` head `7525f89b21d2d7d1dc425cc3f21ce97819cc4c9e`.
 
 No secrets, token values or customer data are recorded here.
 
-## Combined expanded candidate run
+## Historical 13-app combined candidate run
 
 Combined remote ARM64 candidate run `51519890287` (workflow `Build ProInspect Frappe`, conclusion `success`).
 
@@ -21,7 +21,7 @@ Combined remote ARM64 candidate run `51519890287` (workflow `Build ProInspect Fr
 | Artifact | `17743698037` |
 | Installed applications | 12 upstream applications plus ProInspect Connect (13 installed applications total); expanded applications Wiki, Payments, Learning, AU Localisation and Builder; AU Localisation patch `infrastructure/frappe/patches/fix_erpnext_australian_localisation_company_hooks.py`; Builder pin `duckdb==1.4.3` |
 
-## Expanded acceptance matrix
+## Historical expanded acceptance matrix (superseded for current status)
 
 Expanded acceptance matrix per instruction §32 for the expanded approved applications (Wiki, Payments, Learning, AU Localisation, Builder, Doc Intelligence, DocStudio). Source/publisher/licence/compatibility assessments exist for seven; historical shared dependency locks covered five; image build, clean site installation, migration, frontend assets, routes, permission checks, data isolation, functional smoke tests, API integration tested, existing regression tests, backup and restore, candidate publication and documentation completed are executed only for the five combined candidate applications; Doc Intelligence and DocStudio are `Not executed`.
 
@@ -58,7 +58,7 @@ All commands below were executed from the repository root on the development hos
 | `npm test` | 41 tests, 41 pass, 0 fail, 0 skipped |
 | `python3 -m unittest discover -s services/frappe/proinspect_connect/tests -p 'test_*.py'` | 64 tests, OK, no Frappe site required |
 
-## Scope and notes
+## Historical scope and notes
 
 - Doc Intelligence and DocStudio remain outside the combined candidate operational scope: image build, clean site installation, migration, frontend assets, routes, permission checks, data isolation, functional smoke tests, API integration tested, existing regression tests, backup and restore, candidate publication and documentation completed are `Not executed` for those two apps. Source and selected revision assessments do not establish shared lock or build acceptance.
 - Licence review: Learning is `Blocked (AGPL legal review pending)` and AU Localisation is `Blocked (GPL legal review pending)`. These apps are recorded as `Blocked` for licence review; the combined candidate operational scope does not depend on them.
@@ -68,6 +68,10 @@ All commands below were executed from the repository root on the development hos
 - Register-level records: [APPLICATION_ACCEPTANCE_REGISTER.md](../registers/APPLICATION_ACCEPTANCE_REGISTER.md), [ACCEPTANCE_EVIDENCE_REGISTER.md](../registers/ACCEPTANCE_EVIDENCE_REGISTER.md), [ENVIRONMENT_REGISTER.md](../registers/ENVIRONMENT_REGISTER.md), [OPEN_BLOCKERS_REGISTER.md](../registers/OPEN_BLOCKERS_REGISTER.md), [RELEASE_CONTROLS.md](../operations/RELEASE_CONTROLS.md).
 - The final documentation-only reconciliation commit `604e1bc4a5f1e29a71ac42b65219d69273f31dfe` does not match the candidate workflow path filters (workflow file, `infrastructure/frappe/**`, `services/frappe/proinspect_connect/**`), so no new combined candidate run was triggered for it; the authoritative combined candidate evidence remains run `51519890287` (head `7525f89b21d2d7d1dc425cc3f21ce97819cc4c9e`).
 
-### Evidence correction (25 December 2026)
+### First evidence correction (25 December 2026)
 
 Historical run `51519890287` establishes combined installation, migration, asset build, generic health and disposable restore for its 13-app inventory. It does not establish independent route, permission, data-isolation, functional, API or per-app restored-data acceptance for the five additions. The rows above are narrowed accordingly. The newly proposed DocStudio pin and Wiki tests are not evidence of a successful new image. See `docs/implementation/phase1-corrective-closeout.md` for pending verification.
+
+## Current candidate and acceptance matrix
+
+[Run 51741970723](https://github.com/info-rbp/ProInspect-Property-Platform/actions/runs/51741970723), job `159954738531`, source `f4054f1bfd6756128c3db4f6839ff41bc31ea534`, registry digest `sha256:53fcbd8a02411c176959fc68f3bb27491e9b980106dc2ddfd9dcae1b05e0d798`. All seven approved additions have reproducible pins and successful shared image build/installation/migration/assets/restore and publication. See the [current acceptance register](../registers/APPLICATION_ACCEPTANCE_REGISTER.md) for the revised matrix and the [corrective closeout](phase1-corrective-closeout.md) for actual targeted tests, final digest, and remaining gates. Do not treat the historical 13-app matrix above as current. Licence and persistent runtime gates remain.

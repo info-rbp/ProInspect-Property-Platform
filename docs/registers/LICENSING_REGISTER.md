@@ -15,14 +15,14 @@ Observed on 2026-12-23 via public GitHub repository metadata (license API) and d
 | Insights | 3.52.2 (`92b117a...`) | github.com/frappe/insights | AGPL-3.0 | Recorded; legal/obligation review pending |
 | Flow (`frappe-flow`) | 0.1.31 from Frappe `flow/harness` | github.com/frappe/frappe | MIT (same repository metadata) | Recorded; verify packaged subtree notices on build acceptance |
 | frappe_docker build recipe | `fb59606e...` | github.com/frappe/frappe_docker | MIT | Recorded |
-| ProInspect Connect | 0.1.0 (built, published and installed in disposable candidate run 51519890287) | This repository (`app_license = "Proprietary"` in hooks) | Proprietary declaration; repository visibility/licence terms unresolved | Candidate inclusion configured; legal/distribution review still required before distribution |
+| ProInspect Connect | 0.1.0 (built, published and installed in corrected disposable candidate run 51741970723) | This repository (`app_license = "Proprietary"` in hooks) | Proprietary declaration; repository visibility/licence terms unresolved | Candidate inclusion configured; legal/distribution review still required before distribution |
 | Wiki | 3.7.0 | github.com/frappe/wiki | MIT | Recorded; notices and obligations pending review |
 | Payments | 16.0.2 | github.com/frappe/payments | MIT | Recorded; notices and obligations pending review |
 | Learning | 16.8.0 | github.com/frappe/lms | AGPL-3.0 | Legal review pending |
 | Australian Localisation | 16.3.4 | github.com/Arus-Info/ERPNext-Australian-Localisation | GPL-3.0 | Legal review pending; local patch |
 | Builder | 1.40.1 | github.com/frappe/builder | MIT | Recorded; publishing choice pending |
-| DocStudio | 1.0.1 | github.com/Inderajeet/docstudio | MIT | Selected/pinned; candidate acceptance pending |
-| Doc Intelligence | 1.0.0 | github.com/aravindsprint/doc_intelligence | MIT | Selected/pinned; restricted candidate verification, security and provider gates pending |
+| DocStudio | 1.0.1 | github.com/Inderajeet/docstudio | MIT | Pinned and scoped DOCX/save/permission tests passed in run 51741970723; review notices/terms pending |
+| Doc Intelligence | 1.0.0 | github.com/aravindsprint/doc_intelligence | MIT | Pinned; restricted read/deny candidate tests passed 51741970723; security and provider gates pending |
 | Documenso | v2.23.1 | github.com/documenso/documenso | AGPL-3.0 (LICENSE file observed: GNU AGPL v3) | **Validation required (ADR-013)**: self-hosted edition capabilities, API/webhook terms, signing/legal requirements |
 | Keycloak | 26.8.4 | github.com/keycloak/keycloak | Apache-2.0 (LICENSE file observed) | Recorded; review notices/use terms |
 | MariaDB Server | pinned digest from `mariadb:11.8` mapping | github.com/MariaDB/server | GPL-2.0 | Recorded; review distribution obligations |
