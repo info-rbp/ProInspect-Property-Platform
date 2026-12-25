@@ -1,5 +1,7 @@
 # Corrective Phase 1 closeout
 
+**Owner scope revised on 25 December after this candidate:** See [owner-directed scope](phase1-owner-revised-scope.md) for approved additional apps, governance, licensing and testing deferrals. The 15-app candidate evidence below is historical and remains verified.
+
 Baseline: `3dcde0f`, 24 December 2026. Historical accepted Cloudflare and 13-app immutable digest are preserved. No protected promotion, paid resources, local Docker restart, live data, or DNS changes are authorized by this patch. The corrected shared candidate passed disposable CI and was published; see the exact new evidence below.
 
 ## Candidate inputs and evidence

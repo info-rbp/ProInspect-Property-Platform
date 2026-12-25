@@ -1,5 +1,7 @@
 # Phase 1 independent application evaluation
 
+**25 December owner update:** all four applications approved for installation/use, PropMS licence discrepancy accepted for intended use, Suite independent infrastructure requested. Comprehensive application testing deferred to final testing stage. Prior evaluation results and recommendations below remain historical as executed; current [owner-approved scope](phase1-owner-revised-scope.md) supersedes proposed non-adoption decisions.
+
 25 December 2026. Source-level review at exact selected revisions, plus separate disposable ARM64 workflows prepared for two booking candidates. **Both isolated runtime jobs passed on 25 December 2026; neither is adopted.** Evaluation is not adoption. No candidate is added to the shared application lock or published as an image.
 
 ## Candidate boundary and source evidence

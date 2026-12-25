@@ -1,5 +1,7 @@
 # Application acceptance register
 
+**Revised owner scope (2026-12-25):** [owner decisions](../implementation/phase1-owner-revised-scope.md). All four previously evaluated apps approved for installation/use. Comprehensive application-specific functionality, provider and end-to-end tests are deferred to the dedicated final application testing stage; prior CI evidence remains valid and existing required guards remain. Unexecuted tests are not passes. Persistent hosting is deferred.
+
 Acceptance matrix per instruction §32 for every approved application (existing baseline, new approved apps, local ProInspect Connect) and evaluation status. Status values are limited to **Passed**, **Failed**, **Blocked**, **Deferred**, **Not applicable**, **Not executed**. Evidence is appended as remote CI runs complete; final values are published in [phase1-application-expansion-results.md](../implementation/phase1-application-expansion-results.md).
 
 Baseline record date: 2026-12-24 (register created in PR A; expanded acceptance rows updated by PR H/I and the combined expanded candidate run `51519890287`).
@@ -35,7 +37,7 @@ Baseline record date: 2026-12-24 (register created in PR A; expanded acceptance 
 | Check | Wiki | Payments | Learning | AU Localisation | Builder | Doc Intelligence | DocStudio |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Source / publisher verified | Passed (recorded source metadata) | Passed (recorded source metadata) | Passed (recorded source metadata) | Passed (recorded source metadata) | Passed (recorded source metadata) | Passed (recorded source metadata) | Passed (recorded source metadata) |
-| Licence obligations | Blocked (review pending) | Blocked (review pending) | Blocked (AGPL) | Blocked (GPL) | Blocked (review pending) | Blocked (review pending) | Blocked (review pending) |
+| Licence obligations | Owner accepted | Owner accepted | Owner accepted | Owner accepted | Owner accepted | Owner accepted | Owner accepted |
 | Dependency lock, ARM64 build, clean install, repeat install, migration, assets | Passed (shared candidate) | Passed (shared candidate) | Passed (shared candidate) | Passed (shared candidate) | Passed (shared candidate) | Passed (shared candidate) | Passed (shared candidate) |
 | Routes | Not executed (independent app routes) | Not executed (independent app routes) | Not executed (independent app routes) | Not executed (independent app routes) | Not executed (independent app routes) | Not executed (independent app routes) | Not executed (independent app routes) |
 | Permission checks | Passed (scoped retrieval/denial) | Not executed | Not executed (broader roles) | Not executed | Not executed | Passed (owner-only/deny writes) | Passed (save/permissions module) |
@@ -55,10 +57,10 @@ No full application-specific acceptance is implied; the detailed [corrective clo
 | Check | PropMS | Frappoint | Frappe Appointment | Frappe Suite |
 | --- | --- | --- | --- | --- |
 | Source/publisher verified | Passed | Passed | Passed | Passed |
-| Licence reviewed | Failed (conflicting metadata) | Passed observation; legal pending | Passed observation; legal pending | Passed observation; legal pending |
-| Isolated evaluation | Blocked (licensing; source-only) | Passed (isolated install, restore and selected booking tests; broader tests pending) | Passed (isolated install, restore and selected availability/permission/leave tests; broader tests pending) | Blocked (dependency conflict; source-only) |
-| Accepted shared runtime inclusion | Not applicable (excluded from shared manifest) | Not applicable | Not applicable | Not applicable |
-| Owner decision | Deferred | Deferred | Deferred | Deferred |
+| Licence reviewed | Owner accepted observed conflict | Owner accepted | Owner accepted | Owner accepted |
+| Isolated evaluation | Not executed (earlier source-only; owner now approves installation) | Passed (isolated install, restore and selected booking tests; broader tests pending) | Passed (isolated install, restore and selected availability/permission/leave tests; broader tests pending) | Blocked (dependency conflict; source-only) |
+| Revised runtime inclusion | Pending verified installation | Pending verified inclusion | Pending verified inclusion | Independent runtime pending verification |
+| Owner decision | Approved for installation/use | Approved for installation/use | Approved for installation/use | Approved for independent infrastructure/use |
 
 ### Historical evidence correction (25 December 2026)
 

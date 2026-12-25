@@ -22,6 +22,10 @@
 | ADR-018 | All test hostnames use test or test- prefix on proinspect.systems | Approved 2026-12-22 |
 | ADR-019 | Private R2 backup destination and D1 Time Travel; verify independent exports and restoration | Approved scope; implementation ongoing |
 | ADR-020 | Cloud-first Phase 1: Cloudflare Worker serves the API and eight disabled shells; Frappe runtime is an independent workstream that does not gate Cloudflare deployment | Adopted for the 2026-12-24 Phase 1 Cloudflare brief; technical choice only, not business-requirement approval |
+| ADR-021 | Phase 1 installation and supporting infrastructure; Phase 2 workflows, dedicated final-stage application testing | Owner approved 2026-12-25; build/install and existing security guards retained |
+| ADR-022 | Adopt PropMS, Frappoint, Frappe Appointment and Frappe Suite; isolate incompatible runtime dependencies | Owner approved 2026-12-25; Suite infrastructure independent; no operational workflow or persistent hosting approval |
+| ADR-023 | Single-owner controlled Wiki approval with stable specification identifiers and immutable approved snapshots | Owner approved 2026-12-25; configurable explicit owner, audit, existing separation supported |
+| ADR-024 | Owner accepts observed software licensing for intended use, including PropMS; separate Phase 1 licence review removed | Owner approved 2026-12-25; retain notices; no independent legal certification; operational/privacy obligations remain separate |
 
 Do not treat a proposed or unresolved decision as approved. Update this register with rationale and acceptance evidence before implementing irreversible choices.
 
@@ -35,3 +39,7 @@ Do not treat a proposed or unresolved decision as approved. Update this register
 - **ADR-009:** The owner selected the local computer for the development runtime (existing environment preserved). General production hosting/provider selection remains unresolved; no external VPS or paid hosting was purchased.
 - **ADR-010 / ADR-011 / ADR-012 / ADR-013 / ADR-015 / ADR-016:** Remain proposed, unresolved or pending validation. In particular, dependency-free static ESM shell scaffolding is **not** approval of React/Vite/TypeScript (ADR-011), no business entities/ownership (ADR-012) or integrations (ADR-015) were implemented, and Documenso/licensing/legal/privacy requirements remain unvalidated.
 - **ADR-019:** Backup manifest/tamper tooling and isolated restore-drill script were unit/statically tested; live backup, independent encrypted copy, D1 export and restore verification remain blocked.
+
+## Owner scope update (2026-12-25)
+
+[Owner-directed revised Phase 1 scope](../implementation/phase1-owner-revised-scope.md) supersedes earlier proposed evaluation-only restrictions, licensing review gate and comprehensive Phase 1 application test schedule. The prior 15-app candidate and Cloudflare evidence are immutable. Persistent hosting, protected release and operational cutover remain deferred.
