@@ -30,7 +30,7 @@ Baseline record date: 2026-12-24 (register created in PR A; expanded acceptance 
 | Persistent installation status | Blocked | No authorised persistent runtime; OB-08/OB-11 |
 | Documentation completed | Passed | Phase 1 records |
 
-## Expanded approved applications — current 15-app candidate
+## Expanded approved applications — historical 15-app scoped evidence
 
 [Run 51741970723](https://github.com/info-rbp/ProInspect-Property-Platform/actions/runs/51741970723), job `159954738531`, source `f4054f1bfd6756128c3db4f6839ff41bc31ea534`, registry digest `sha256:53fcbd8a02411c176959fc68f3bb27491e9b980106dc2ddfd9dcae1b05e0d798`. Historical 13-app candidate remains preserved; see [expansion results](../implementation/phase1-application-expansion-results.md). Shared build and install checks are not app-specific functional acceptance. In mixed cells, Passed applies only to the named scenario; all unexecuted scenarios remain open.
 
@@ -50,7 +50,7 @@ Baseline record date: 2026-12-24 (register created in PR A; expanded acceptance 
 | Persistent installation | Deferred | Deferred | Deferred | Deferred | Deferred | Deferred | Deferred |
 | Documentation | Passed (scoped evidence) | Passed (scoped evidence) | Passed (scoped evidence) | Passed (scoped evidence) | Passed (scoped evidence) | Passed (scoped evidence) | Passed (scoped evidence) |
 
-No full application-specific acceptance is implied; the detailed [corrective closeout](../implementation/phase1-corrective-closeout.md) maps actual test markers and remaining coverage. OB-22 is partial outside the verified combined milestone.
+No full application-specific acceptance is implied; the detailed [corrective closeout](../implementation/phase1-corrective-closeout.md) maps actual test markers and remaining coverage. OB-22 installation scope is now closed by the revised 18-app candidate; broader testing is deferred.
 
 ## Evaluation applications
 
@@ -58,10 +58,14 @@ No full application-specific acceptance is implied; the detailed [corrective clo
 | --- | --- | --- | --- | --- |
 | Source/publisher verified | Passed | Passed | Passed | Passed |
 | Licence reviewed | Owner accepted observed conflict | Owner accepted | Owner accepted | Owner accepted |
-| Isolated evaluation | Not executed (earlier source-only; owner now approves installation) | Passed (isolated install, restore and selected booking tests; broader tests pending) | Passed (isolated install, restore and selected availability/permission/leave tests; broader tests pending) | Blocked (dependency conflict; source-only) |
-| Revised runtime inclusion | Pending verified installation | Pending verified inclusion | Pending verified inclusion | Independent runtime pending verification |
+| Isolated evaluation | Not executed (earlier source-only; owner now approves installation) | Passed (isolated install, restore and selected booking tests; broader tests pending) | Passed (isolated install, restore and selected availability/permission/leave tests; broader tests pending) | Historical source-only; later independent install passed |
+| Revised runtime inclusion | Passed (combined disposable install) | Passed (combined disposable install) | Passed (combined disposable install) | Passed (independent disposable install/migrate) |
 | Owner decision | Approved for installation/use | Approved for installation/use | Approved for installation/use | Approved for independent infrastructure/use |
 
 ### Historical evidence correction (25 December 2026)
 
 Historical run `51519890287` establishes combined installation, migration, asset build, generic health and disposable restore for its 13-app inventory. It does not establish independent route, permission, data-isolation, functional, API or per-app restored-data acceptance for the five additions. The rows above are narrowed accordingly. The corrected 15-app candidate has now passed the specific scenarios above. No broader acceptance is inferred.
+
+## Revised installation evidence
+
+[51756719350](https://github.com/info-rbp/ProInspect-Property-Platform/actions/runs/51756719350): 18 shared applications verified, installed, migrated, backup/restored and immutable publication passed. [51762978722](https://github.com/info-rbp/ProInspect-Property-Platform/actions/runs/51762978722): independent Suite and Mailroom install/migration and media build checks passed. See [revised installation closeout](../implementation/phase1-revised-installation-closeout.md). App-specific comprehensive testing, production security acceptance and persistent deployment remain deferred; no new broad functional pass is claimed.
