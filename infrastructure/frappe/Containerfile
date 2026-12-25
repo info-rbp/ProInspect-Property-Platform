@@ -12,6 +12,7 @@ COPY --chown=frappe:0 patches/fix_helpdesk_email_import.py /tmp/fix_helpdesk_ema
 COPY --chown=frappe:0 patches/fix_helpdesk_tag_color.py /tmp/fix_helpdesk_tag_color.py
 COPY --chown=frappe:0 patches/fix_erpnext_australian_localisation_company_hooks.py /tmp/fix_erpnext_australian_localisation_company_hooks.py
 
+COPY --chown=frappe:0 patches/harden_docstudio_html.py /tmp/harden_docstudio_html.py
 COPY --chown=frappe:0 patches/harden_doc_intelligence.py /tmp/harden_doc_intelligence.py
 COPY sources.lock.json python.lock lock.py apps.json /tmp/
 RUN python3 /tmp/lock.py prepare
@@ -45,6 +46,7 @@ RUN python3 /tmp/fix_helpdesk_tag_color.py
 RUN python3 /tmp/fix_erpnext_australian_localisation_company_hooks.py
 RUN python3 /tmp/fix_helpdesk_email_import.py && python3 /tmp/fix_helpdesk_tag_color.py && python3 /tmp/fix_erpnext_australian_localisation_company_hooks.py
 
+RUN python3 /tmp/harden_docstudio_html.py && python3 /tmp/harden_docstudio_html.py
 RUN python3 /tmp/harden_doc_intelligence.py && python3 /tmp/harden_doc_intelligence.py
 RUN python3 /tmp/lock.py build-apps
 
