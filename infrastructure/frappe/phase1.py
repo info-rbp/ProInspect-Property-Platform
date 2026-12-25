@@ -173,6 +173,36 @@ def main(mode, site=None):
             and not frappe.db.exists('Custom Field', {'dt': 'Tag', 'fieldname': 'color'}), 'Tag.color')
     if mode == 'records':
         return
+    if mode == 'doc-intelligence':
+        require(site == 'test-ci.localhost', 'CI only')
+        from proinspect_connect.setup.doc_intelligence_acceptance import run
+        return run()
+    if mode == 'au-localisation':
+        require(site == 'test-ci.localhost', 'CI only')
+        from erpnext_australian_localisation.overrides.company import (
+            create_simpler_bas_report_setup, initial_company_setup, after_insert, on_update,
+        )
+        counts = {name: frappe.db.count(name) for name in ('Company', 'AU Simpler BAS Report Setup', 'AU BAS Report')}
+        for _ in range(2):
+            initial_company_setup()
+            create_simpler_bas_report_setup('synthetic-company', 'synthetic-chart')
+            after_insert(frappe._dict(name='synthetic-company'))
+            on_update(frappe._dict(name='synthetic-company'))
+        require(counts == {name: frappe.db.count(name) for name in counts}, 'AU company hooks did not mutate records')
+        print('AU_LOCALISATION_ACCEPTANCE: repeat hooks leave existing records unchanged')
+        return
+    if mode == 'specifications':
+        require(site == 'test-ci.localhost', 'CI only')
+        from proinspect_connect.setup.specification_acceptance import run
+        return run()
+    if mode == 'specification-restore':
+        require(site in ('test-ci.localhost', 'test-restore.localhost'), 'CI only')
+        from proinspect_connect.core.document_control import require_snapshot
+        doc = frappe.get_doc('PI Controlled Document', {'document_id': 'PI-01-9999', 'status': 'Published'})
+        snapshot = frappe.get_doc('PI Specification Snapshot', doc.approved_snapshot)
+        require_snapshot(doc.as_dict(), snapshot.as_dict())
+        print(doc.content_sha256)
+        return
     if mode == 'integration':
         import asyncio
         import httpx

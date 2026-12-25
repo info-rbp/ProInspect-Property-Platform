@@ -122,6 +122,26 @@
       "requires": [
         "frappe"
       ]
+    },
+    {
+      "name": "docstudio",
+      "url": "https://github.com/Inderajeet/docstudio",
+      "ref": "v1.0.1",
+      "version": "1.0.1",
+      "sha": "cae9c6aefcb66ca148cb7cfc624c0d43bead9886",
+      "requires": [
+        "frappe"
+      ]
+    },
+    {
+      "name": "doc_intelligence",
+      "url": "https://github.com/aravindsprint/doc_intelligence",
+      "ref": "main",
+      "version": "1.0.0",
+      "sha": "7cbdee5ed479a42d39191006493494aeba46de2d",
+      "requires": [
+        "frappe"
+      ]
     }
   ],
   "localApps": [

@@ -14,6 +14,8 @@ from proinspect_connect.core.document_control import (
     SUPERSEDED,
     DocumentControlError,
     authorise_transition,
+    content_digest,
+    require_snapshot,
     plan_supersession,
     validate_new_record,
     validate_update,
@@ -44,29 +46,66 @@ class PIControlledDocument(Document):
         before = None if self.is_new() else self.get_doc_before_save()
         if before is None:
             validate_new_record(after)
+            if self.approved_snapshot or self.content_sha256:
+                raise DocumentControlError("Snapshot fields are server-managed.")
         else:
             before_dict = before.as_dict()
             validate_update(before_dict, after)
+            if before.approved_snapshot != self.approved_snapshot or before.content_sha256 != self.content_sha256:
+                raise DocumentControlError("Snapshot fields are server-managed.")
             if before.status != self.status:
                 # Authority is checked against the stored document owner, not any edited owner value.
                 record = {**after, "status": before.status, "document_owner": before.document_owner}
                 authorise_transition(record, self.status, frappe.session.user, roles)
                 self._transition = (before.status, self.status)
                 if self.status == APPROVED:
+                    # Wiki 3 uses Wiki Document; legacy Wiki Page is deprecated.
+                    page = self._wiki_source()
+                    digest = content_digest(page.content)
+                    snapshot = frappe.get_doc({
+                        "doctype": "PI Specification Snapshot", "document_id": self.document_id,
+                        "version": self.version, "wiki_page_ref": page.name,
+                        "content_sha256": digest, "content": page.content,
+                    }).insert(ignore_permissions=True)
+                    self.approved_snapshot = snapshot.name
+                    self.content_sha256 = digest
                     self.approved_by = frappe.session.user
                     self.approved_at = now_datetime()
                 elif before.status == APPROVED and self.status == DRAFT:
                     self.approved_by = None
                     self.approved_at = None
                     self.approval_evidence_ref = None
+                    self.approved_snapshot = None
+                    self.content_sha256 = None
 
         if self.status == PUBLISHED:
+            snapshot = frappe.get_doc("PI Specification Snapshot", self.approved_snapshot)
+            require_snapshot(self.as_dict(), snapshot.as_dict())
+            # Publication must not bless edits made after the approval snapshot.
+            if self._transition and content_digest(self._wiki_source().content) != self.content_sha256:
+                raise DocumentControlError("Wiki content changed after approval; request a new review.")
             others = frappe.get_all(
                 DOCTYPE,
                 filters={"document_id": self.document_id, "name": ["!=", self.name or ""]},
                 fields=["name", "document_id", "version", "status", "superseded_by"],
             )
             self._supersedes = plan_supersession(after, others)
+
+    def _wiki_source(self):
+        if not self.wiki_page_ref or not frappe.db.exists("Wiki Document", self.wiki_page_ref):
+            raise DocumentControlError("An exact Wiki Document record is required.")
+        page = frappe.get_doc("Wiki Document", self.wiki_page_ref)
+        page.check_permission("read")
+        page.check_space_access("read")
+        space = page.get_space_name()
+        # Reject orphan and broadly accessible Wiki spaces for controlled documents.
+        roles = frappe.get_all("Wiki Space Role", filters={"parent": space, "parenttype": "Wiki Space"}, pluck="role") if space else []
+        if not roles or {"Guest", "All"}.intersection(roles) or page.is_group or page.is_external_link:
+            raise DocumentControlError("A restricted Wiki space and leaf document are required.")
+        return page
+
+    def on_trash(self):
+        frappe.throw("Controlled document revisions cannot be deleted.")
 
     def on_update(self):
         for name in self._supersedes:
@@ -89,6 +128,8 @@ class PIControlledDocument(Document):
                 "from_status": previous,
                 "to_status": target,
                 "superseded": self._supersedes,
+                "content_sha256": self.content_sha256,
+                "snapshot": self.approved_snapshot,
             })),
             "occurred_at": now_datetime(),
         }).insert(ignore_permissions=True)

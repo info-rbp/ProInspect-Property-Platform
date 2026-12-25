@@ -1,0 +1,68 @@
+{
+  "doctype": "DocType",
+  "name": "PI Specification Snapshot",
+  "module": "ProInspect Core",
+  "autoname": "hash",
+  "allow_rename": 0,
+  "engine": "InnoDB",
+  "field_order": [
+    "document_id",
+    "version",
+    "wiki_page_ref",
+    "content_sha256",
+    "content"
+  ],
+  "fields": [
+    {
+      "fieldname": "document_id",
+      "fieldtype": "Data",
+      "label": "Document ID",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "version",
+      "fieldtype": "Int",
+      "label": "Version",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "wiki_page_ref",
+      "fieldtype": "Data",
+      "label": "Wiki Document Record",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "content_sha256",
+      "fieldtype": "Data",
+      "label": "Content SHA-256",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "content",
+      "fieldtype": "Long Text",
+      "label": "Frozen Markdown",
+      "reqd": 1,
+      "read_only": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "create": 0,
+      "write": 0,
+      "delete": 0,
+      "export": 0,
+      "share": 0,
+      "print": 0,
+      "email": 0,
+      "report": 0
+    }
+  ],
+  "track_changes": 0,
+  "index_web_pages_for_search": 0
+}

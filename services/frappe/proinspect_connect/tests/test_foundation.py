@@ -76,7 +76,7 @@ class FeatureFlagTests(unittest.TestCase):
         self.assertTrue(resolved["core.api.v1"])
         self.assertNotIn("unknown", resolved)
         self.assertTrue(is_enabled(resolved, "core.api.v1"))
-        self.assertEqual(len(DEFAULT_FEATURE_FLAGS), 4)
+        self.assertEqual(len(DEFAULT_FEATURE_FLAGS), 5)
         self.assertEqual(default_flag_map().get("payments.stripe"), False)
 
 
@@ -164,7 +164,7 @@ class AdapterTests(unittest.TestCase):
 class DocTypeAndStructureTests(unittest.TestCase):
     def test_doctypes_are_valid_technical_foundations(self):
         folder = APP_ROOT / "proinspect_connect" / "proinspect_core" / "doctype"
-        expected = {"pi_audit_event", "pi_idempotency_record", "pi_webhook_event", "pi_feature_flag", "pi_controlled_document"}
+        expected = {"pi_audit_event", "pi_idempotency_record", "pi_webhook_event", "pi_feature_flag", "pi_controlled_document", "pi_specification_snapshot"}
         self.assertEqual({p.name for p in folder.iterdir() if p.is_dir() and p.name != "__pycache__"}, expected)
         for name in expected:
             doc = json.loads((folder / name / f"{name}.json").read_text())

@@ -26,7 +26,9 @@
     "approval_evidence_ref",
     "approved_by",
     "approved_at",
-    "superseded_by"
+    "superseded_by",
+    "approved_snapshot",
+    "content_sha256"
   ],
   "fields": [
     {
@@ -126,7 +128,8 @@
     {
       "fieldname": "wiki_page_ref",
       "fieldtype": "Data",
-      "label": "Wiki Page Reference"
+      "label": "Wiki Page Reference",
+      "description": "Exact Wiki Document record name (not route or legacy Wiki Page)."
     },
     {
       "fieldname": "repository_ref",
@@ -156,6 +159,19 @@
       "fieldtype": "Link",
       "label": "Superseded By",
       "options": "PI Controlled Document",
+      "read_only": 1
+    },
+    {
+      "fieldname": "approved_snapshot",
+      "fieldtype": "Link",
+      "label": "Approved Content Snapshot",
+      "options": "PI Specification Snapshot",
+      "read_only": 1
+    },
+    {
+      "fieldname": "content_sha256",
+      "fieldtype": "Data",
+      "label": "Approved Content SHA-256",
       "read_only": 1
     }
   ],
