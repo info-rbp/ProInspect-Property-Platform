@@ -11,13 +11,18 @@ RUN bench init --frappe-path=/tmp/upstream/frappe \
       /home/frappe/frappe-bench
 WORKDIR /home/frappe/frappe-bench
 # Resolve independently. Never import the shared candidate's Python lock.
+# Install the full resolution, including Frappe's pinned local editable Flow harness.
+# Constraints cannot contain unnamed editable requirements; omit only that exact line.
 RUN set -eu; \
     if [ "$ROLE" = suite ]; then apps="suite"; else apps="insights mailroom"; fi; \
     for app in $apps; do cp -a "/tmp/upstream/$app" "apps/$app"; printf '%s\n' "$app" >> sites/apps.txt; done; \
     if [ "$ROLE" = suite ]; then specs="apps/frappe/pyproject.toml apps/suite/pyproject.toml"; \
     else specs="apps/frappe/pyproject.toml apps/insights/pyproject.toml apps/mailroom/pyproject.toml"; fi; \
     uv pip compile --python env/bin/python $specs -o /tmp/suite-python-resolved.txt; \
-    for app in $apps; do UV_CONSTRAINT=/tmp/suite-python-resolved.txt PIP_CONSTRAINT=/tmp/suite-python-resolved.txt \
+    uv pip install --python env/bin/python -r /tmp/suite-python-resolved.txt; \
+    grep -Fx -- '-e flow/harness' /tmp/suite-python-resolved.txt >/dev/null; \
+    sed '/^-e flow\/harness$/d' /tmp/suite-python-resolved.txt > /tmp/suite-python-constraints.txt; \
+    for app in $apps; do UV_CONSTRAINT=/tmp/suite-python-constraints.txt PIP_CONSTRAINT=/tmp/suite-python-constraints.txt \
       uv pip install --python env/bin/python -e "apps/$app"; done; \
     uv pip check --python env/bin/python; \
     uv pip freeze --python env/bin/python > /tmp/suite-python-installed.txt
