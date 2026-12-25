@@ -30,18 +30,20 @@ RUN set -eu; \
       uv pip install --python env/bin/python -e "apps/$app"; done; \
     uv pip check --python env/bin/python; \
     uv pip freeze --python env/bin/python > /tmp/suite-python-installed.txt
+# Use Suite's frozen package graph for production assets. The local UI checkout
+# has a different revision and is an optional Vite alias intended for development.
+# Preserve and restore that exact checkout after the build.
 RUN set -eu; \
     if [ "$ROLE" = suite ]; then \
       cd apps/suite; corepack pnpm@12.10.1 install --frozen-lockfile; \
       test "$(corepack pnpm@12.10.1 --version)" = 12.10.1; \
-      ui_deps="$(dirname "$(readlink -f node_modules/frappe-ui)")"; \
-      test -d "$ui_deps/vue-sonner"; \
-      test ! -e frappe-ui/node_modules; \
-      ln -s "$ui_deps" frappe-ui/node_modules; \
-      node -e "require.resolve('vue-sonner/style.css', {paths: [process.cwd() + '/frappe-ui']})"; \
+      test -f node_modules/frappe-ui/package.json; \
+      test -f frappe-ui/src/index.ts; \
+      mv frappe-ui /tmp/suite-frappe-ui-checkout; \
       corepack pnpm@12.10.1 build; cd ../..; \
       for app in writer sheets slides draw; do test -s "apps/suite/suite/$app/content/dist/checker.cjs"; done; \
       bench build --app suite; \
+      mv /tmp/suite-frappe-ui-checkout apps/suite/frappe-ui; \
     else \
       for app in insights mailroom; do if [ -f "apps/$app/package.json" ]; then (cd "apps/$app" && yarn install --frozen-lockfile); bench build --app "$app"; fi; done; \
     fi; \

@@ -6,6 +6,7 @@
   "frappe_docker": {"url":"https://github.com/frappe/frappe_docker.git","sha":"fb59606e4559f37d12cea0e140e149550b2f7d5e"},
   "suite_boto3_constraint":"~=1.43.29",
   "pnpm":"12.10.1",
+  "suite_production_frappe_ui":"7847ec1cdf01ad30f06e67edc1f33bd66399f742",
   "stalwart_version":"v1.3.2",
   "stalwart_image":"stalwartlabs/stalwart@sha256:387e8b7a1ff8b51356c67b7f9df2e4832d6f9015ed17237324a5d0207619028a",
   "python_lock_status":"resolve separately for each image; retain emitted constraints and installed distribution evidence, then commit accepted lock before persistent deployment"
