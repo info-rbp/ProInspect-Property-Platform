@@ -1,0 +1,85 @@
+name: Isolated Frappe Suite infrastructure candidates
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/frappe-suite.yml"
+      - "infrastructure/frappe-suite/**"
+permissions:
+  contents: read
+jobs:
+  site:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [suite, mailroom]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare exact sources
+        env:
+          ROLE: ${{ matrix.role }}
+        run: python3 infrastructure/frappe-suite/prepare.py "$RUNNER_TEMP/$ROLE" --role "$ROLE"
+      - name: Build independently and verify installation
+        env:
+          ROLE: ${{ matrix.role }}
+        run: |
+          set -euo pipefail
+          docker build --platform linux/arm64 --build-arg ROLE="$ROLE" -t "proinspect/$ROLE:ci" "$RUNNER_TEMP/$ROLE"
+          test "$(docker image inspect "proinspect/$ROLE:ci" --format '{{.Os}}/{{.Architecture}}')" = linux/arm64
+          id="$(docker create "proinspect/$ROLE:ci")"
+          mkdir -p "$RUNNER_TEMP/evidence"
+          docker cp "$id:/opt/suite-python-resolved.txt" "$RUNNER_TEMP/evidence/"
+          docker cp "$id:/opt/suite-python-installed.txt" "$RUNNER_TEMP/evidence/"
+          docker cp "$id:/opt/suite-sources.lock.json" "$RUNNER_TEMP/evidence/"
+          docker rm "$id"
+          docker image inspect "proinspect/$ROLE:ci" --format '{{.Id}} {{.Os}}/{{.Architecture}}' > "$RUNNER_TEMP/evidence/image-id.txt"
+          bash infrastructure/frappe-suite/verify-install.sh "$ROLE" | tee "$RUNNER_TEMP/evidence/install.log"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: ${{ matrix.role }}-candidate-evidence
+          path: ${{ runner.temp }}/evidence
+          retention-days: 3
+  media:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [sfu, recorder]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare exact Suite sources
+        run: python3 infrastructure/frappe-suite/prepare.py "$RUNNER_TEMP/suite" --role suite
+      - name: Build pinned Suite service source (no runtime activation)
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          set -euo pipefail
+          source="$RUNNER_TEMP/suite/upstream/suite"
+          if [[ "$COMPONENT" = sfu ]]; then
+            docker build --platform linux/arm64 -t proinspect/suite-sfu:ci -f "$source/suite/meet/sfu-server/Dockerfile" "$source/suite/meet"
+          else
+            docker build --platform linux/arm64 -t proinspect/suite-recorder:ci --target production -f "$source/suite/meet/recorder-server/Dockerfile" "$source"
+          fi
+          docker image inspect "proinspect/suite-$COMPONENT:ci" --format '{{.Id}} {{.Os}}/{{.Architecture}}'
+
+  mail-server-image:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    steps:
+      - name: Resolve exact Stalwart release on ARM64 without starting it
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/arm64 stalwartlabs/stalwart:v1.3.2
+          test "$(docker image inspect stalwartlabs/stalwart:v1.3.2 --format '{{.Os}}/{{.Architecture}}')" = linux/arm64
+          docker image inspect stalwartlabs/stalwart:v1.3.2 --format '{{json .RepoDigests}}'
