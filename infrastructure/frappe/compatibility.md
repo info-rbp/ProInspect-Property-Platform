@@ -127,3 +127,8 @@ must be verified before closing this compatibility issue.
 | MariaDB | Keep utf8mb4, utf8mb4_unicode_ci, skip-character-set-client-handshake and innodb-snapshot-isolation=OFF in the shared definition reused by CI. |
 
 These mitigations await ARM64 acceptance. Historical verification remains in verified-build.json.
+
+
+## COMP-004 — DocStudio v1.0.1 rich-text CSS sanitisation
+
+Run 51733095245 installed the full 15-app candidate but rejected publication at the pinned DocStudio CSS regression. Frappe v16 uses nh3 0.3.8, which normalizes inline style whitespace and encodes quotes before the upstream regex processes the serialized HTML. The patch `patches/harden_docstudio_html.py` replaces that regex with a strict text-formatting allowlist and decoded CSS declaration validation. It validates exact input and output hashes and applies idempotently; no remote resource-bearing attributes are admitted. The original regression checks the semantically identical color instead of serialization whitespace, and a second regression tests external URLs, event attributes, unsafe class and style handling. Pinned-dependency isolated tests passed locally; candidate site acceptance is required.
